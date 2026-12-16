@@ -195,3 +195,71 @@ event_types! {
     PlayerCanHarvest, ItemCrafted, ItemSmelted, BucketFill, RenderWorldLast, RenderHud, RenderBlockHighlight, ScreenOpen,
     KeyInput, ClientTick, EntityRemove, LightningStrike,
 }
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+    use mod_protocol::abi::EntityInfo;
+    use std::cell::Cell;
+
+    const BONE: i32 = 352;
+    const WARN: u32 = 1;
+
+    thread_local! {
+        static WARNINGS: Cell<u32> = const { Cell::new(0) };
+    }
+
+    // stands in for the host import so a native test links and counts warnings
+    #[unsafe(no_mangle)]
+    extern "C" fn host_log(level: u32, _pointer: u32, _length: u32)
+    {
+        if level == WARN
+        {
+            WARNINGS.with(|warnings| warnings.set(warnings.get() + 1));
+        }
+    }
+
+    // a numeric stack never asks the host, this only lets a native test link
+    #[unsafe(no_mangle)]
+    extern "C" fn host_call(_pointer: u32, _length: u32) -> u64 { unreachable!("the addDrop test makes no host call") }
+
+    fn death(kind: EventKind) -> Event
+    {
+        let data: EventData = EventData::Death { entity: EntityInfo::default(), source: None, drops: Vec::new() };
+        Event { m_envelope: EventEnvelope { kind, canceled: false, result: None, data } }
+    }
+
+    fn drops(event: &Event) -> usize
+    {
+        match &event.m_envelope.data
+        {
+            EventData::Death { drops, .. } | EventData::Drops { drops, .. } => drops.len(),
+            _ => 0,
+        }
+    }
+
+    #[test]
+    fn add_drop_adds_only_where_the_host_spawns_drops_and_warns_elsewhere()
+    {
+        let bone: ItemStack = ItemStack::fromRaw(StackData { id: BONE, count: 1, damage: 0 });
+
+        let mut dying: Event = death(EventKind::LivingDeath);
+        dying.addDrop(bone.clone());
+        assert_eq!(drops(&dying), 0, "living_death spawns nothing so nothing is added");
+        assert_eq!(WARNINGS.with(Cell::get), 1, "and the mod is told");
+
+        let mut dropping: Event = death(EventKind::LivingDrops);
+        dropping.addDrop(bone.clone());
+        assert_eq!(drops(&dropping), 1, "living_drops takes the drop");
+
+        let data: EventData =
+            EventData::Drops { world: 0, pos: BlockPos::default(), block: 0, meta: 0, drops: Vec::new() };
+        let mut harvest: Event = Event {
+            m_envelope: EventEnvelope { kind: EventKind::BlockHarvestDrops, canceled: false, result: None, data },
+        };
+        harvest.addDrop(bone);
+        assert_eq!(drops(&harvest), 1, "a harvest takes the drop");
+        assert_eq!(WARNINGS.with(Cell::get), 1, "no warning where the drop is added");
+    }
+}
