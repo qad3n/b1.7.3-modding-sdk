@@ -625,21 +625,27 @@ impl World
     pub fn blocks(self, min: BlockPos, max: BlockPos) -> Result<BlockBox>
     {
         let (low, high): (BlockPos, BlockPos) = (corner(min, max, i32::min), corner(min, max, i32::max));
-        let layer: usize = ((high.x - low.x + 1) * (high.z - low.z + 1)) as usize;
-        let layers: i32 = (mod_protocol::abi::BLOCKS_LIMIT / layer.max(1)).max(1) as i32;
-        let mut states: Vec<u32> = Vec::with_capacity(layer * (high.y - low.y + 1) as usize);
-        let mut y: i32 = low.y;
-        while y <= high.y
+        let [stepX, stepY, stepZ]: [i32; 3] = strides(low, high);
+        let mut states: Vec<u32> = Vec::new();
+
+        for y in (low.y..=high.y).step_by(stepY as usize)
         {
-            let top: i32 = (y + layers - 1).min(high.y);
-            let request: WorldRequest = WorldRequest::Blocks {
-                world: self.dimension,
-                min: BlockPos::new(low.x, y, low.z),
-                max: BlockPos::new(high.x, top, high.z),
-            };
-            states.extend(crate::reply::expectBlocks(call(request))?);
-            y = top + 1;
+            for z in (low.z..=high.z).step_by(stepZ as usize)
+            {
+                for x in (low.x..=high.x).step_by(stepX as usize)
+                {
+                    let end: BlockPos = BlockPos::new(
+                        x.saturating_add(stepX - 1).min(high.x),
+                        y.saturating_add(stepY - 1).min(high.y),
+                        z.saturating_add(stepZ - 1).min(high.z),
+                    );
+                    let request: WorldRequest =
+                        WorldRequest::Blocks { world: self.dimension, min: BlockPos::new(x, y, z), max: end };
+                    states.extend(crate::reply::expectBlocks(call(request))?);
+                }
+            }
         }
+
         Ok(BlockBox { min: low, max: high, states })
     }
 
@@ -726,6 +732,36 @@ fn corner(a: BlockPos, b: BlockPos, pick: fn(i32, i32) -> i32) -> BlockPos
 {
     BlockPos::new(pick(a.x, b.x), pick(a.y, b.y), pick(a.z, b.z))
 }
+
+// cells one Blocks call takes along x y and z which is whole layers when a layer fits the limit or else whole rows
+// of one layer or else part of one row so the answers join in box order
+fn strides(low: BlockPos, high: BlockPos) -> [i32; 3]
+{
+    let limit: i64 = mod_protocol::abi::BLOCKS_LIMIT as i64;
+    let width: i64 = span(low.x, high.x);
+    let depth: i64 = span(low.z, high.z);
+    let x: i64 = width.min(limit);
+    let z: i64 = if x < width
+    {
+        1
+    }
+    else
+    {
+        (limit / width).clamp(1, depth)
+    };
+    let y: i64 = if z < depth
+    {
+        1
+    }
+    else
+    {
+        (limit / (width * depth)).max(1)
+    };
+
+    [x as i32, y as i32, z as i32]
+}
+
+fn span(from: i32, to: i32) -> i64 { i64::from(to) - i64::from(from) + 1 }
 
 /// needs api 2.5, takes up to count items from a place with their components, none when it is empty; simulate only
 /// looks and also reads StackRef::Hooked
@@ -1012,3 +1048,26 @@ pub fn foliageColor(temperature: f64, rainfall: f64) -> u32 { colorizer(true, te
 
 /// needs api 1.17, the damage type of the hit an attack, hurt or onHurt call is handling
 pub fn damageType() -> Option<Identifier> { expectId(call(EntityRequest::DamageType)) }
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+
+    const LIMIT: i32 = mod_protocol::abi::BLOCKS_LIMIT as i32;
+
+    fn cube(width: i32, height: i32, depth: i32) -> [i32; 3]
+    {
+        strides(BlockPos::new(-8, 0, -8), BlockPos::new(width - 9, height - 1, depth - 9))
+    }
+
+    #[test]
+    fn aBoxReadSplitsByLayersThenRowsThenRowParts()
+    {
+        assert_eq!(cube(16, 128, 16), [16, 128, 16]);
+        assert_eq!(cube(64, 128, 64), [64, 8, 64]);
+        assert_eq!(cube(256, 4, 256), [256, 1, 128]);
+        assert_eq!(cube(LIMIT + 1, 2, 3), [LIMIT, 1, 1]);
+        assert_eq!(strides(BlockPos::new(i32::MIN, 0, 0), BlockPos::new(i32::MAX, 0, 0)), [LIMIT, 1, 1]);
+    }
+}
