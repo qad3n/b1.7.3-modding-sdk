@@ -1,5 +1,5 @@
 use crate::Identifier;
-use crate::abi::{BlockPos, EntityField, ModifierOperation, StackData};
+use crate::abi::{BlockPos, EntityField, ModifierOperation, StackData, WholeStack};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -178,5 +178,17 @@ pub enum EntityRequest
     SetAccessory
     {
         world: i32, entity: i32, slot: Identifier, stack: Option<StackData>
+    },
+
+    /// api 2.6: what an entity wears in an accessory slot with its components, answered with Whole
+    AccessoryWhole
+    {
+        world: i32, entity: i32, slot: Identifier
+    },
+
+    /// api 2.6: SetAccessory with a whole stack, its components kept
+    SetAccessoryWhole
+    {
+        world: i32, entity: i32, slot: Identifier, whole: Option<WholeStack>
     },
 }

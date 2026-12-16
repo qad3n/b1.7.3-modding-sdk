@@ -244,6 +244,8 @@ impl WorldRequest
             WorldRequest::IsAuthority { .. }
             | WorldRequest::GetBlock { .. }
             | WorldRequest::GetMeta { .. }
+            | WorldRequest::Blocks { .. }
+            | WorldRequest::BlocksAt { .. }
             | WorldRequest::MarkForRender { .. }
             | WorldRequest::Light { .. }
             | WorldRequest::IsPowered { .. }
@@ -285,7 +287,8 @@ impl EntityRequest
             | EntityRequest::RemoveEffect { .. }
             | EntityRequest::SetItemStack { .. }
             | EntityRequest::DropItem { .. }
-            | EntityRequest::SetAccessory { .. } => CallSide::Authority,
+            | EntityRequest::SetAccessory { .. }
+            | EntityRequest::SetAccessoryWhole { .. } => CallSide::Authority,
 
             EntityRequest::Entity { .. }
             | EntityRequest::EntitiesNear { .. }
@@ -302,7 +305,8 @@ impl EntityRequest
             | EntityRequest::AttributeValue { .. }
             | EntityRequest::MobList
             | EntityRequest::EntitiesIn { .. }
-            | EntityRequest::Accessories { .. } => CallSide::Any,
+            | EntityRequest::Accessories { .. }
+            | EntityRequest::AccessoryWhole { .. } => CallSide::Any,
         }
     }
 }

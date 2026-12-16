@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 pub use shared::SharedRequest;
 pub use stored::StoredRequest;
 pub use viewer::ViewerRequest;
-pub use world::WorldRequest;
+pub use world::{BLOCKS_LIMIT, WorldRequest};
 pub use worldgen::WorldgenRequest;
 
 // one row per group: the enum of every request a mod can make, and the conversion that lets a call site name only

@@ -475,6 +475,16 @@ fn tile(handle: u32, call: TileCall) -> GuestReply
         {
             GuestReply::Bool(behavior.takeOutput(&mut BlockCtx { raw: ctx }, slot, count, Player { id: player }))
         }
+
+        TileCall::InsertWhole { ctx, face, whole, simulate } =>
+        {
+            GuestReply::Int(behavior.insertWhole(&mut BlockCtx { raw: ctx }, face, whole, simulate))
+        }
+
+        TileCall::ExtractWhole { ctx, face, max, simulate } =>
+        {
+            GuestReply::Whole(behavior.extractWhole(&mut BlockCtx { raw: ctx }, face, max, simulate))
+        }
     }
 }
 

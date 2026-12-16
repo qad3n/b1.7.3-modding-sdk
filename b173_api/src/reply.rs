@@ -68,6 +68,15 @@ pub(crate) fn expectWhole(reply: HostReply) -> Result<Option<mod_protocol::abi::
     }
 }
 
+pub(crate) fn expectBlocks(reply: HostReply) -> Result<Vec<u32>>
+{
+    match reply
+    {
+        HostReply::Blocks(states) => Ok(states),
+        other => Err(unexpected(other)),
+    }
+}
+
 pub(crate) fn expectStack(reply: HostReply) -> Result<Option<StackData>>
 {
     match reply

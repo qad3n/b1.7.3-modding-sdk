@@ -81,7 +81,7 @@ pub use states::{StateHandle, stateOf};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::fmt;
-pub use world::{BlockCtx, Entity, Player, World, damageType};
+pub use world::{BlockBox, BlockCtx, Entity, Player, World, damageType};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);

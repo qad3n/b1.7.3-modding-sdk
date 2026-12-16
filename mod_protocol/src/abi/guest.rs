@@ -1,6 +1,6 @@
 use super::{
     BlockCtx, BlockPos, ChunkInfo, DrawList, EnergyDemand, EntityInfo, EventEnvelope, FaceOverlay, FluidStack, Handle,
-    OverlayOp, PlayerLayer, Pose, PoseInput, ScreenOp, Sender, SpawnEntry, StackData, StateData,
+    OverlayOp, PlayerLayer, Pose, PoseInput, ScreenOp, Sender, SpawnEntry, StackData, StateData, WholeStack,
 };
 use crate::Identifier;
 use crate::spec::CreatureKind;
@@ -419,6 +419,20 @@ pub enum TileCall
     {
         ctx: BlockCtx, slot: i32, count: i32, player: i32
     },
+
+    /// api 2.6: InsertItem with the whole stack and its components, asked instead of InsertItem from tiles that
+    /// write insertWhole; answered with Int, the count it leaves over
+    InsertWhole
+    {
+        ctx: BlockCtx, face: i32, whole: WholeStack, simulate: bool
+    },
+
+    /// api 2.6: ExtractItem handing out a whole stack the tile holds, asked instead of ExtractItem from tiles that
+    /// write extractWhole; answered with Whole
+    ExtractWhole
+    {
+        ctx: BlockCtx, face: i32, max: i32, simulate: bool
+    },
 }
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
@@ -682,6 +696,8 @@ pub enum GuestReply
     Demand(Option<EnergyDemand>),
     /// api 1.33
     Fluid(Option<FluidStack>),
+    /// api 2.6: a whole stack, none for nothing
+    Whole(Option<WholeStack>),
 }
 
 /// api 1.42: what a loot condition or count rule knows about one roll, the dying entity and its killer still in the

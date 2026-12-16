@@ -607,6 +607,41 @@ impl World
         expectUnit(call(InventoryRequest::SetTileSlot { world: self.dimension, pos, slot, stack }))
     }
 
+    /// needs api 2.6, the block and metadata of every cell of a box in as few host calls as the limit allows; chunks
+    /// load as block() loads them
+    pub fn blocks(self, min: BlockPos, max: BlockPos) -> Result<BlockBox>
+    {
+        let (low, high): (BlockPos, BlockPos) = (corner(min, max, i32::min), corner(min, max, i32::max));
+        let layer: usize = ((high.x - low.x + 1) * (high.z - low.z + 1)) as usize;
+        let layers: i32 = (mod_protocol::abi::BLOCKS_LIMIT / layer.max(1)).max(1) as i32;
+        let mut states: Vec<u32> = Vec::with_capacity(layer * (high.y - low.y + 1) as usize);
+        let mut y: i32 = low.y;
+        while y <= high.y
+        {
+            let top: i32 = (y + layers - 1).min(high.y);
+            let request: WorldRequest = WorldRequest::Blocks {
+                world: self.dimension,
+                min: BlockPos::new(low.x, y, low.z),
+                max: BlockPos::new(high.x, top, high.z),
+            };
+            states.extend(crate::reply::expectBlocks(call(request))?);
+            y = top + 1;
+        }
+        Ok(BlockBox { min: low, max: high, states })
+    }
+
+    /// needs api 2.6, the block and metadata at each position, in order
+    pub fn blocksAt(self, positions: &[BlockPos]) -> Result<Vec<(i32, i32)>>
+    {
+        let mut cells: Vec<(i32, i32)> = Vec::with_capacity(positions.len());
+        for part in positions.chunks(mod_protocol::abi::BLOCKS_LIMIT)
+        {
+            let request: WorldRequest = WorldRequest::BlocksAt { world: self.dimension, positions: part.to_vec() };
+            cells.extend(crate::reply::expectBlocks(call(request))?.into_iter().map(split));
+        }
+        Ok(cells)
+    }
+
     /// needs api 2.5, extractItem, or with a filter extractMatching, keeping the components
     pub fn extractWhole(
         self,
@@ -635,6 +670,48 @@ impl World
             expectInt(call(InventoryRequest::DropWhole { world: self.dimension, pos, whole, motion, delay }))?;
         Ok(Entity { world: self, id })
     }
+}
+
+/// needs api 2.6, a box of blocks read by World::blocks
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct BlockBox
+{
+    pub min: BlockPos,
+    pub max: BlockPos,
+    pub states: Vec<u32>,
+}
+
+impl BlockBox
+{
+    /// the block id at a position inside the box, 0 outside it
+    pub fn block(&self, pos: BlockPos) -> i32 { self.at(pos).0 }
+
+    pub fn meta(&self, pos: BlockPos) -> i32 { self.at(pos).1 }
+
+    fn at(&self, pos: BlockPos) -> (i32, i32)
+    {
+        let inside: bool = corner(pos, self.min, i32::max) == pos && corner(pos, self.max, i32::min) == pos;
+        if !inside
+        {
+            return (0, 0);
+        }
+
+        let width: i32 = self.max.x - self.min.x + 1;
+        let depth: i32 = self.max.z - self.min.z + 1;
+        let index: i32 = ((pos.y - self.min.y) * depth + pos.z - self.min.z) * width + pos.x - self.min.x;
+        self.states.get(index as usize).copied().map_or((0, 0), split)
+    }
+}
+
+// a host state is id * 16 + meta
+const META_BITS: u32 = 4;
+const META_MASK: u32 = 15;
+
+fn split(state: u32) -> (i32, i32) { ((state >> META_BITS) as i32, (state & META_MASK) as i32) }
+
+fn corner(a: BlockPos, b: BlockPos, pick: fn(i32, i32) -> i32) -> BlockPos
+{
+    BlockPos::new(pick(a.x, b.x), pick(a.y, b.y), pick(a.z, b.z))
 }
 
 /// needs api 2.5, takes up to count items from a place with their components, none when it is empty; simulate only

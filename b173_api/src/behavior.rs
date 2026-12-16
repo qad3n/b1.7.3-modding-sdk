@@ -1,5 +1,7 @@
 use crate::{BlockCtx, Entity, EntityInfo, ItemStack, Player, World};
-use mod_protocol::abi::{BlockPos, EnergyDemand, FaceOverlay, FluidStack, Pose, PoseInput, StateData, UseAction};
+use mod_protocol::abi::{
+    BlockPos, EnergyDemand, FaceOverlay, FluidStack, Pose, PoseInput, StateData, UseAction, WholeStack,
+};
 use mod_protocol::spec::{BlockMethod, EffectMethod, EntityMethod, ItemMethod, TileMethod};
 
 /// write the methods you need inside an impl marked #[block_behavior], only those cross from the game into wasm
@@ -131,6 +133,12 @@ pub trait TileBehavior
     /// needs api 2.3, a player is about to take count items out of a screen's outputSlot, by click or shift click and
     /// before anything moves; pay the inputs here and answer true, or false to leave the items, asked on the authority
     fn takeOutput(&self, _ctx: &mut BlockCtx, _slot: i32, _count: i32, _player: Player) -> bool { true }
+    /// needs api 2.6, insertItem with the whole stack and its components, asked instead of insertItem when written;
+    /// keep the WholeStack to hand it back whole, the count left over
+    fn insertWhole(&self, _ctx: &mut BlockCtx, _face: i32, whole: WholeStack, _simulate: bool) -> i32 { whole.count }
+    /// needs api 2.6, extractItem handing out a whole stack the tile keeps in its own data, asked instead of
+    /// extractItem when written
+    fn extractWhole(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<WholeStack> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "tile_behavior") }
 }
 
@@ -208,7 +216,7 @@ pub(crate) const ENTITY_METHODS: [(&str, EntityMethod); 9] = [
     ("onTravel", EntityMethod::Travel),
 ];
 
-pub(crate) const TILE_METHODS: [(&str, TileMethod); 10] = [
+pub(crate) const TILE_METHODS: [(&str, TileMethod); 12] = [
     ("onTick", TileMethod::Tick),
     ("onRemoved", TileMethod::Removed),
     ("pose", TileMethod::Pose),
@@ -219,6 +227,8 @@ pub(crate) const TILE_METHODS: [(&str, TileMethod); 10] = [
     ("fillFluid", TileMethod::Fluid),
     ("drainFluid", TileMethod::Fluid),
     ("takeOutput", TileMethod::TakeOutput),
+    ("insertWhole", TileMethod::InsertWhole),
+    ("extractWhole", TileMethod::ExtractWhole),
 ];
 
 pub(crate) const EFFECT_METHODS: [(&str, EffectMethod); 3] =

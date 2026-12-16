@@ -2,7 +2,7 @@ use crate::rt::call;
 use crate::world::{Entity, Player};
 use crate::{IntoName, ItemStack, Result, expectBool, expectUnit, ownIdentifier};
 use mod_protocol::Identifier;
-use mod_protocol::abi::{ContentRequest, EntityRequest, HostReply, PlayerRequest, StackData, Worn};
+use mod_protocol::abi::{ContentRequest, EntityRequest, HostReply, PlayerRequest, StackData, WholeStack, Worn};
 use mod_protocol::spec::AccessorySlotSpec;
 
 /// needs api 1.40, accessory slots players wear one item in, shown in mod panels beside the vanilla inventory
@@ -50,6 +50,23 @@ impl Entity
         let stack: Option<StackData> = stack.map(|stack| stack.raw()).transpose()?;
         let call: EntityRequest =
             EntityRequest::SetAccessory { world: self.world.dimension, entity: self.id, slot: slot.intoName()?, stack };
+        expectUnit(crate::rt::call(call))
+    }
+
+    /// needs api 2.6, what this entity wears in an accessory slot with its components, on clients too
+    pub fn accessoryWhole(self, slot: impl IntoName) -> Result<Option<WholeStack>>
+    {
+        let call: EntityRequest =
+            EntityRequest::AccessoryWhole { world: self.world.dimension, entity: self.id, slot: slot.intoName()? };
+        crate::reply::expectWhole(crate::rt::call(call))
+    }
+
+    /// needs api 2.6, setAccessory with a whole stack, its components kept, authority only
+    pub fn setAccessoryWhole(self, slot: impl IntoName, whole: Option<WholeStack>) -> Result<()>
+    {
+        let slot: Identifier = slot.intoName()?;
+        let call: EntityRequest =
+            EntityRequest::SetAccessoryWhole { world: self.world.dimension, entity: self.id, slot, whole };
         expectUnit(crate::rt::call(call))
     }
 }

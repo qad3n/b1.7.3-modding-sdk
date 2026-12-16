@@ -224,6 +224,10 @@ pub enum TileMethod
     Fluid,
     /// api 2.3
     TakeOutput,
+    /// api 2.6
+    InsertWhole,
+    /// api 2.6
+    ExtractWhole,
 }
 
 /// api 1.29

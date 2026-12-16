@@ -77,4 +77,6 @@ pub enum HostReply
     Media(super::MediaStatus),
     /// api 2.5: a whole stack, none when the place was empty
     Whole(Option<WholeStack>),
+    /// api 2.6: block states as id * 16 + meta
+    Blocks(Vec<u32>),
 }

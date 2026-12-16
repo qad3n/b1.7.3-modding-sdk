@@ -253,4 +253,20 @@ pub enum WorldRequest
     {
         world: i32, pos: BlockPos
     },
+
+    /// api 2.6: the block id and metadata of every cell of a box, corners included, as id * 16 + meta with x fastest,
+    /// then z, then y; chunks load as GetBlock loads them, refused past BLOCKS_LIMIT cells; answered with Blocks
+    Blocks
+    {
+        world: i32, min: BlockPos, max: BlockPos
+    },
+
+    /// api 2.6: Blocks for a list of positions, answered in the same order, refused past BLOCKS_LIMIT positions
+    BlocksAt
+    {
+        world: i32, positions: Vec<BlockPos>
+    },
 }
+
+/// api 2.6: the most cells one Blocks or BlocksAt call reads, the SDK splits larger reads
+pub const BLOCKS_LIMIT: usize = 32768;
