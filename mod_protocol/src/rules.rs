@@ -531,10 +531,10 @@ impl MediaRequest
     {
         match self
         {
-            MediaRequest::Import { .. } | MediaRequest::Status { .. } | MediaRequest::InsertHeld { .. } =>
-            {
-                CallSide::Authority
-            }
+            MediaRequest::Import { .. }
+            | MediaRequest::Status { .. }
+            | MediaRequest::InsertHeld { .. }
+            | MediaRequest::Cancel { .. } => CallSide::Authority,
             MediaRequest::Play { .. } => CallSide::Any,
         }
     }

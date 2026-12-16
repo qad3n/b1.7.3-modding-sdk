@@ -31,6 +31,13 @@ pub enum MediaRequest
     {
         world: i32, pos: BlockPos, player: i32
     },
+
+    /// api 2.8: stops an import and its helper process, answered with Bool, false when no such import was running;
+    /// the job is forgotten, so Status answers Unknown after
+    Cancel
+    {
+        job: i32
+    },
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]

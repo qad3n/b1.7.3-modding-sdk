@@ -37,7 +37,7 @@ pub use entity_state::EntityState;
 pub use features::{FeatureBuilder, FeatureCtx, featureList};
 pub use jobs::{JobBuilder, findJob, machineFuel, matchJob};
 pub use machines::{machineRecipe, machineRecipes};
-pub use media::{importMedia, insertHeld, mediaStatus, playSong};
+pub use media::{cancelMedia, importMedia, insertHeld, mediaStatus, playSong};
 pub use mod_protocol::Identifier;
 use mod_protocol::abi::RegistryRequest;
 pub use mod_protocol::abi::{
