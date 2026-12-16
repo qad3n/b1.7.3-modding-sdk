@@ -920,6 +920,7 @@ pub struct EffectModifierSpec
 #[serde(deny_unknown_fields)]
 pub struct DamageTypeSpec
 {
+    /// beta shows no death messages so the game never reads this, it is kept for later versions
     #[serde(default)]
     pub message: String,
 }
