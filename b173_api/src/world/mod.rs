@@ -219,6 +219,19 @@ impl World
         expectInt(call(InventoryRequest::InventorySize { world: self.dimension, pos })).unwrap_or(0)
     }
 
+    /// needs api 2.7, whether a slot of the inventory at a block takes the stack from outside, false for an output
+    /// slot, ask before writing a slot found by walking an inventory yourself
+    pub fn slotAccepts(self, pos: BlockPos, slot: i32, stack: &ItemStack) -> bool
+    {
+        let Ok(stack) = stack.raw()
+        else
+        {
+            return false;
+        };
+
+        expectBool(call(InventoryRequest::SlotAccepts { world: self.dimension, pos, slot, stack })).unwrap_or(false)
+    }
+
     /// needs api 1.33, the biome a column holds, as minecraft:desert or a mod biome's name
     pub fn biomeAt(self, x: i32, z: i32) -> Option<Identifier>
     {

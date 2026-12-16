@@ -307,9 +307,9 @@ pub mod prelude
     pub use crate::world::{
         allPlayers, broadcast, clipboard, containerItem, contentGeneration, craftResult, displayName, foliageColor,
         fuelTicks, gameRule, grassColor, isClient, isLoaded, itemCatalog, localPlayer, lootList, machineList, mobList,
-        modName, paintSprite, recipeList, rollLoot, screenSize, send, setDynamicTexture, setGameRule, setSharedData,
-        setStackComponent, setWorldData, setWorldTime, sharedData, spritePixels, stackComponent, textWidth, translate,
-        unified, worldData,
+        modName, moveStack, paintSprite, putWhole, recipeList, rollLoot, screenSize, send, setDynamicTexture,
+        setGameRule, setSharedData, setStackComponent, setWorldData, setWorldTime, sharedData, spritePixels,
+        stackComponent, takeWhole, textWidth, translate, unified, worldData,
     };
     pub use crate::{vanilla, *};
     pub use serde::{Deserialize, Serialize};

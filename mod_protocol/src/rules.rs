@@ -369,6 +369,7 @@ impl InventoryRequest
             | InventoryRequest::OpenSlot { .. }
             | InventoryRequest::CraftResult { .. }
             | InventoryRequest::InventorySize { .. }
+            | InventoryRequest::SlotAccepts { .. }
             | InventoryRequest::EntityInventorySize { .. }
             | InventoryRequest::EntitySlot { .. }
             | InventoryRequest::RollLoot { .. }

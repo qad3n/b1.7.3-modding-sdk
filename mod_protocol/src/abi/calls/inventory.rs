@@ -190,4 +190,11 @@ pub enum InventoryRequest
     {
         player: i32, whole: WholeStack
     },
+
+    /// api 2.7: whether a slot of the inventory at a block takes this stack put in from outside, false for an output
+    /// slot or a slot beta's own transfer refuses it, true for a plain slot, answered with Bool
+    SlotAccepts
+    {
+        world: i32, pos: BlockPos, slot: i32, stack: StackData
+    },
 }
