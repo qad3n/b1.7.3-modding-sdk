@@ -352,6 +352,8 @@ fn item(handle: u32, call: ItemCall) -> GuestReply
             None => GuestReply::Unit,
         },
 
+        ItemCall::IconStack { stack } => GuestReply::Int(behavior.iconStack(ItemStack::fromRaw(stack)).unwrap_or(-1)),
+
         ItemCall::UseFinish { world, player, stack } =>
         {
             useReply(behavior.onUseFinish(World { dimension: world }, Player { id: player }, ItemStack::fromRaw(stack)))
@@ -467,6 +469,11 @@ fn tile(handle: u32, call: TileCall) -> GuestReply
         TileCall::DrainFluid { ctx, face, max, simulate } =>
         {
             GuestReply::Fluid(behavior.drainFluid(&mut BlockCtx { raw: ctx }, face, max, simulate))
+        }
+
+        TileCall::TakeOutput { ctx, slot, count, player } =>
+        {
+            GuestReply::Bool(behavior.takeOutput(&mut BlockCtx { raw: ctx }, slot, count, Player { id: player }))
         }
     }
 }

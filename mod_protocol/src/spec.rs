@@ -185,6 +185,8 @@ pub enum ItemMethod
     UseIcon,
     /// api 1.33
     Name,
+    /// api 2.3
+    IconStack,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -220,6 +222,8 @@ pub enum TileMethod
     Energy,
     /// api 1.33: both fluid calls
     Fluid,
+    /// api 2.3
+    TakeOutput,
 }
 
 /// api 1.29

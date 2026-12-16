@@ -83,6 +83,9 @@ pub trait ItemBehavior
     fn useIcon(&self, _stack: ItemStack, _used: i32) -> Option<i32> { None }
     /// needs api 1.33, the name one stack shows in place of the item's own, as a map or template numbers itself
     fn name(&self, _stack: ItemStack) -> Option<String> { None }
+    /// needs api 2.3, the item sheet slot one stack shows, None keeps icon by damage; name, iconStack and tooltips
+    /// read the stack's components with stackComponent(StackRef::Hooked, ..)
+    fn iconStack(&self, _stack: ItemStack) -> Option<i32> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "item_behavior") }
 }
 
@@ -125,6 +128,9 @@ pub trait TileBehavior
     fn fillFluid(&self, _ctx: &mut BlockCtx, _face: i32, _stack: &FluidStack, _simulate: bool) -> i32 { 0 }
     /// needs api 1.33, up to max of the fluid given out of a face
     fn drainFluid(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<FluidStack> { None }
+    /// needs api 2.3, a player is about to take count items out of a screen's outputSlot, by click or shift click and
+    /// before anything moves; pay the inputs here and answer true, or false to leave the items, asked on the authority
+    fn takeOutput(&self, _ctx: &mut BlockCtx, _slot: i32, _count: i32, _player: Player) -> bool { true }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "tile_behavior") }
 }
 
@@ -170,7 +176,7 @@ pub(crate) const BLOCK_METHODS: [(&str, BlockMethod); 29] = [
     ("onBlockEvent", BlockMethod::BlockEvent),
 ];
 
-pub(crate) const ITEM_METHODS: [(&str, ItemMethod); 16] = [
+pub(crate) const ITEM_METHODS: [(&str, ItemMethod); 17] = [
     ("onRightClick", ItemMethod::RightClick),
     ("onUseOnBlock", ItemMethod::UseOnBlock),
     ("onHitEntity", ItemMethod::HitEntity),
@@ -187,6 +193,7 @@ pub(crate) const ITEM_METHODS: [(&str, ItemMethod); 16] = [
     ("onUseFinish", ItemMethod::UseFinish),
     ("useIcon", ItemMethod::UseIcon),
     ("name", ItemMethod::Name),
+    ("iconStack", ItemMethod::IconStack),
 ];
 
 pub(crate) const ENTITY_METHODS: [(&str, EntityMethod); 9] = [
@@ -201,7 +208,7 @@ pub(crate) const ENTITY_METHODS: [(&str, EntityMethod); 9] = [
     ("onTravel", EntityMethod::Travel),
 ];
 
-pub(crate) const TILE_METHODS: [(&str, TileMethod); 9] = [
+pub(crate) const TILE_METHODS: [(&str, TileMethod); 10] = [
     ("onTick", TileMethod::Tick),
     ("onRemoved", TileMethod::Removed),
     ("pose", TileMethod::Pose),
@@ -211,6 +218,7 @@ pub(crate) const TILE_METHODS: [(&str, TileMethod); 9] = [
     ("receiveEnergy", TileMethod::Energy),
     ("fillFluid", TileMethod::Fluid),
     ("drainFluid", TileMethod::Fluid),
+    ("takeOutput", TileMethod::TakeOutput),
 ];
 
 pub(crate) const EFFECT_METHODS: [(&str, EffectMethod); 3] =

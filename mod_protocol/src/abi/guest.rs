@@ -258,6 +258,13 @@ pub enum ItemCall
     {
         stack: StackData
     },
+
+    /// api 2.3: the item sheet slot one stack shows, as Item.getIconIndex, answered with Int or -1 to keep the
+    /// damage icon; StackRef::Hooked reads the stack's components meanwhile
+    IconStack
+    {
+        stack: StackData
+    },
 }
 
 /// api 1.20: EnumAction, how a player holds an item in use, a bow also narrows the view as it draws
@@ -404,6 +411,13 @@ pub enum TileCall
     DrainFluid
     {
         ctx: BlockCtx, face: i32, max: i32, simulate: bool
+    },
+
+    /// api 2.3: a player is about to take count items out of an output slot of the tile, by click or shift click,
+    /// before anything moves; answered with Bool, false leaves the items where they are, asked on the authority only
+    TakeOutput
+    {
+        ctx: BlockCtx, slot: i32, count: i32, player: i32
     },
 }
 

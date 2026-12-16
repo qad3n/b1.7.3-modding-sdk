@@ -181,6 +181,9 @@ pub enum StackRef
     {
         world: i32, pos: BlockPos, slot: i32
     },
+
+    /// api 2.3: the stack an item name, icon or tooltip call is asking about, read only and only during that call
+    Hooked,
 }
 
 /// a block and the values of its named properties, vanilla blocks report their metadata as meta
