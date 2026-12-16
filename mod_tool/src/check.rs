@@ -49,6 +49,23 @@ pub(crate) fn files(root: &Path, under: &str) -> Vec<PathBuf>
     found
 }
 
+// a manifest api minor below this sdk's, which a loader that old accepts while refusing any newer call
+pub(crate) fn behind(head: &ManifestHead) -> Option<String>
+{
+    let major: String = format!("{}.", mod_protocol::API_MAJOR);
+    let minor: u32 = head.api.strip_prefix(&major)?.split('.').next()?.parse().ok()?;
+    if minor >= mod_protocol::API_MINOR
+    {
+        return None;
+    }
+
+    Some(format!(
+        "warning: api '{}' is below this sdk's {major}{}, a loader that old accepts the mod and refuses any newer call",
+        head.api,
+        mod_protocol::API_MINOR
+    ))
+}
+
 // the same rules the loader applies when it reads data/, reported all at once
 pub(crate) fn run(root: &Path) -> Result<Vec<String>>
 {

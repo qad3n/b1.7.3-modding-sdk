@@ -59,6 +59,11 @@ fn main() -> Result<()>
                 eprintln!("{problem}");
             }
 
+            if let Some(warning) = check::behind(&check::manifest(&args.m_path)?)
+            {
+                eprintln!("{warning}");
+            }
+
             if !problems.is_empty()
             {
                 bail!("{} problems", problems.len());
