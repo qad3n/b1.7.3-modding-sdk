@@ -1,6 +1,7 @@
 use crate::abi::{
-    ContentRequest, EntityRequest, HostCall, InventoryRequest, MediaRequest, MetaRequest, NetRequest, PlayerRequest,
-    RegistryRequest, ScreenRequest, SharedRequest, StoredRequest, ViewerRequest, WorldRequest, WorldgenRequest,
+    ContentRequest, EntityField, EntityRequest, HostCall, InventoryRequest, MediaRequest, MetaRequest, NetRequest,
+    PlayerRequest, RegistryRequest, ScreenRequest, SharedRequest, StoredRequest, ViewerRequest, WorldRequest,
+    WorldgenRequest,
 };
 
 /// who may make a host call
@@ -13,8 +14,58 @@ pub enum CallSide
     Authority,
 }
 
+/// when in the loader's life a host call may run
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CallPhase
+{
+    /// any time
+    Any,
+    /// only while mods register
+    Register,
+    /// while mods register or in the setup, inter mod and load complete callbacks that follow
+    Loading,
+}
+
 impl HostCall
 {
+    /// registration calls whose tables are read once loading finishes, every other call is Any
+    pub fn phase(&self) -> CallPhase
+    {
+        match self
+        {
+            HostCall::Screen(ScreenRequest::RegisterScreen { .. } | ScreenRequest::TerrainTiles { .. })
+            | HostCall::Content(ContentRequest::BlockItemModel { .. } | ContentRequest::SetStateModel { .. })
+            | HostCall::Worldgen(WorldgenRequest::DimensionHeight { .. }) => CallPhase::Register,
+
+            HostCall::Meta(
+                MetaRequest::Subscribe { .. }
+                | MetaRequest::DefineEvent { .. }
+                | MetaRequest::RegisterCommand { .. }
+                | MetaRequest::DefineConfigOptions { .. },
+            )
+            | HostCall::Shared(SharedRequest::ProvideService { .. })
+            | HostCall::Screen(
+                ScreenRequest::ScreenCraftSlot { .. }
+                | ScreenRequest::RegisterKeybind { .. }
+                | ScreenRequest::RegisterHud { .. }
+                | ScreenRequest::RegisterOverlay { .. }
+                | ScreenRequest::RegisterTooltip { .. }
+                | ScreenRequest::RegisterWorldRender { .. }
+                | ScreenRequest::RegisterPlayerLayer { .. },
+            )
+            | HostCall::Content(ContentRequest::TileStackLimit { .. })
+            | HostCall::Worldgen(
+                WorldgenRequest::DimensionSeed { .. }
+                | WorldgenRequest::RegisterSpawns { .. }
+                | WorldgenRequest::RegisterGenerator { .. }
+                | WorldgenRequest::RegisterTerrain { .. }
+                | WorldgenRequest::RegisterBiomeSource { .. },
+            ) => CallPhase::Loading,
+
+            _ => CallPhase::Any,
+        }
+    }
+
     pub fn side(&self) -> CallSide
     {
         match self
@@ -468,6 +519,57 @@ impl MediaRequest
                 CallSide::Authority
             }
             MediaRequest::Play { .. } => CallSide::Any,
+        }
+    }
+}
+
+impl EntityField
+{
+    /// server ai, damage and pickup state, the rest stays writable on any entity for client prediction and drawing as vanilla does
+    pub fn owned(self) -> bool
+    {
+        match self
+        {
+            EntityField::Health
+            | EntityField::MaxHealth
+            | EntityField::Air
+            | EntityField::TargetId
+            | EntityField::AttackStrength
+            | EntityField::MoveSpeed
+            | EntityField::Shooter
+            | EntityField::PickupDelay => true,
+
+            EntityField::FallDistance
+            | EntityField::OnGround
+            | EntityField::Sneaking
+            | EntityField::InWater
+            | EntityField::Riding
+            | EntityField::FireTicks
+            | EntityField::TicksExisted
+            | EntityField::RidingId
+            | EntityField::RiderId
+            | EntityField::MoveForward
+            | EntityField::MoveStrafe
+            | EntityField::Jumping
+            | EntityField::Yaw
+            | EntityField::Pitch
+            | EntityField::Width
+            | EntityField::Height
+            | EntityField::SwingProgress
+            | EntityField::Block
+            | EntityField::Collided
+            | EntityField::Bottom
+            | EntityField::StepHeight
+            | EntityField::Invisible
+            | EntityField::DeathTime
+            | EntityField::BlockMeta
+            | EntityField::ItemInUse
+            | EntityField::InLava
+            | EntityField::Slipperiness
+            | EntityField::MinecartType
+            | EntityField::Seat
+            | EntityField::BodyYaw
+            | EntityField::Fuse => false,
         }
     }
 }
