@@ -54,6 +54,7 @@ impl HostCall
                 | ScreenRequest::RegisterPlayerLayer { .. },
             )
             | HostCall::Content(ContentRequest::TileStackLimit { .. })
+            | HostCall::Content(ContentRequest::TileScreenSync { .. })
             | HostCall::Worldgen(
                 WorldgenRequest::DimensionSeed { .. }
                 | WorldgenRequest::RegisterSpawns { .. }
@@ -117,6 +118,7 @@ impl ContentRequest
             | ContentRequest::RegisterEnergy { .. }
             | ContentRequest::BlockItemModel { .. }
             | ContentRequest::TileStackLimit { .. }
+            | ContentRequest::TileScreenSync { .. }
             | ContentRequest::SetChestLoot { .. }
             | ContentRequest::RegisterMachine { .. }
             | ContentRequest::AddMachineRecipe { .. }

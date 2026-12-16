@@ -469,17 +469,26 @@ pub struct Tile
     pub(crate) m_spec: TileEntitySpec,
     pub(crate) m_behavior: Option<Rc<dyn TileBehavior>>,
     pub(crate) m_model: Option<EntityModelSpec>,
+    pub(crate) m_screenSynced: bool,
 }
 
 impl Tile
 {
     pub fn new(behavior: impl TileBehavior + 'static) -> Self
     {
-        Tile { m_spec: TileEntitySpec::default(), m_behavior: Some(Rc::new(behavior)), m_model: None }
+        Tile {
+            m_spec: TileEntitySpec::default(),
+            m_behavior: Some(Rc::new(behavior)),
+            m_model: None,
+            m_screenSynced: false,
+        }
     }
 
     /// a tile with no code of its own, only slots or synced data
-    pub fn plain() -> Self { Tile { m_spec: TileEntitySpec::default(), m_behavior: None, m_model: None } }
+    pub fn plain() -> Self
+    {
+        Tile { m_spec: TileEntitySpec::default(), m_behavior: None, m_model: None, m_screenSynced: false }
+    }
 
     pub fn inventory(mut self, slots: i32) -> Self
     {
@@ -496,6 +505,15 @@ impl Tile
     pub fn synced(mut self) -> Self
     {
         self.m_spec.sync = true;
+        self
+    }
+
+    /// needs api 2.4, synced but each change goes only to players with the tile's screen open, the way per tick gauges
+    /// should travel; keep what the world draws in block states or a synced attachment, which reach everyone near
+    pub fn screenSynced(mut self) -> Self
+    {
+        self.m_spec.sync = true;
+        self.m_screenSynced = true;
         self
     }
 

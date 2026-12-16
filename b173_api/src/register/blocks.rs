@@ -32,6 +32,11 @@ impl Blocks
             {
                 expectUnit(call(ContentRequest::TileModel { tile: id.clone(), model }))?;
             }
+
+            if tile.m_screenSynced
+            {
+                expectUnit(call(ContentRequest::TileScreenSync { tile: id.clone() }))?;
+            }
         }
 
         expectUnit(call(ContentRequest::RegisterBlock { name: id.to_string(), spec: block }))?;

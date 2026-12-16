@@ -305,4 +305,12 @@ pub enum ContentRequest
         #[serde(with = "crate::wire::named")]
         spec: crate::spec::StatSpec,
     },
+
+    /// api 2.4: a synced tile entity type whose changed data goes only to players with its screen open, and to a
+    /// player once as the screen opens; everyone near still gets it when they first see the chunk; register phase,
+    /// only the type's own mod
+    TileScreenSync
+    {
+        tile: Identifier
+    },
 }
