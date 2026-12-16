@@ -33,7 +33,7 @@ pub use shared::{
 };
 pub use types::{
     AttachmentChange, BlockCtx, BlockInfo, BlockPos, ChunkInfo, EntityInfo, FluidBlock, FluidStack, Holder, ItemInfo,
-    LogLevel, Permission, RayHit, Sender, StackData, StackRef, StateData, Target, attachmentEvent,
+    LogLevel, Permission, RayHit, Sender, StackData, StackRef, StateData, Target, WholeStack, attachmentEvent,
 };
 pub use views::{LootDrop, LootSource, LootView, MachineRecipeView, MachineSlot, MachineView, RecipeShape, RecipeView};
 pub use world::{

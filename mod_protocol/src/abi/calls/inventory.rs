@@ -1,5 +1,5 @@
 use crate::Identifier;
-use crate::abi::{BlockPos, FluidStack, StackData};
+use crate::abi::{BlockPos, FluidStack, StackData, StackRef, WholeStack};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -140,5 +140,54 @@ pub enum InventoryRequest
         filter: crate::spec::ItemFilter,
         max: i32,
         simulate: bool,
+    },
+
+    /// api 2.5: takes up to count items from a place with their components, answered with Whole; simulate only looks
+    TakeWhole
+    {
+        at: StackRef, count: i32, simulate: bool
+    },
+
+    /// api 2.5: puts a whole stack at a place, into an empty slot or onto a stack of the same item, damage and
+    /// components up to the slot's limit, answered with Int, what did not fit; simulate only looks
+    PutWhole
+    {
+        at: StackRef, whole: WholeStack, simulate: bool
+    },
+
+    /// api 2.5: moves up to count items from one place to another with their components, answered with Int, how many
+    /// moved
+    MoveStack
+    {
+        from: StackRef, to: StackRef, count: i32
+    },
+
+    /// api 2.5: ExtractItem, or with a filter ExtractMatching, keeping the components, answered with Whole
+    ExtractWhole
+    {
+        world: i32,
+        pos: BlockPos,
+        face: i32,
+        filter: Option<crate::spec::ItemFilter>,
+        max: i32,
+        simulate: bool,
+    },
+
+    /// api 2.5: InsertItem keeping the components, answered with Int, what did not fit
+    InsertWhole
+    {
+        world: i32, pos: BlockPos, face: i32, whole: WholeStack, simulate: bool
+    },
+
+    /// api 2.5: DropItem keeping the components, answered with Int, the dropped item's entity id
+    DropWhole
+    {
+        world: i32, pos: [f64; 3], whole: WholeStack, motion: [f64; 3], delay: i32
+    },
+
+    /// api 2.5: Give keeping the components, what does not fit drops at the player's feet, answered with Unit
+    GiveWhole
+    {
+        player: i32, whole: WholeStack
     },
 }

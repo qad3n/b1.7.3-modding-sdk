@@ -59,6 +59,15 @@ pub(crate) fn expectState(reply: HostReply) -> Result<Option<StateData>>
     }
 }
 
+pub(crate) fn expectWhole(reply: HostReply) -> Result<Option<mod_protocol::abi::WholeStack>>
+{
+    match reply
+    {
+        HostReply::Whole(whole) => Ok(whole),
+        other => Err(unexpected(other)),
+    }
+}
+
 pub(crate) fn expectStack(reply: HostReply) -> Result<Option<StackData>>
 {
     match reply

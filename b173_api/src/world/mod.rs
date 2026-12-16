@@ -9,7 +9,7 @@ use mod_protocol::abi::{
     BlockInfo, BlockPos, EnergyDemand, EnergyLevel, EntityInfo, EntityRequest, FluidBlock, FluidStack, HostReply,
     InventoryRequest, Located, LootView, MachineView, MetaRequest, PlayerRequest, RayHit, RecipeView, RegistryRequest,
     ScreenRequest, SharedRequest, StackData, StackRef, StateData, StoredRequest, StructureStart, TankLevel,
-    ViewerRequest, WorldRequest, WorldgenRequest,
+    ViewerRequest, WholeStack, WorldRequest, WorldgenRequest,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -599,11 +599,63 @@ impl World
             .map(ItemStack::fromRaw)
     }
 
+    /// a write of the same item, or the same subtype of an item with subtypes, changes the slot's stack in place from
+    /// api 2.5, so it keeps its components
     pub fn setTileSlot(self, pos: BlockPos, slot: i32, stack: Option<ItemStack>) -> Result<()>
     {
         let stack: Option<StackData> = stack.map(|stack| stack.raw()).transpose()?;
         expectUnit(call(InventoryRequest::SetTileSlot { world: self.dimension, pos, slot, stack }))
     }
+
+    /// needs api 2.5, extractItem, or with a filter extractMatching, keeping the components
+    pub fn extractWhole(
+        self,
+        pos: BlockPos,
+        face: i32,
+        filter: Option<crate::ItemFilter>,
+        max: i32,
+        simulate: bool,
+    ) -> Result<Option<WholeStack>>
+    {
+        let request: InventoryRequest =
+            InventoryRequest::ExtractWhole { world: self.dimension, pos, face, filter, max, simulate };
+        crate::reply::expectWhole(call(request))
+    }
+
+    /// needs api 2.5, insertItem keeping the components, answers what did not fit
+    pub fn insertWhole(self, pos: BlockPos, face: i32, whole: WholeStack, simulate: bool) -> Result<i32>
+    {
+        expectInt(call(InventoryRequest::InsertWhole { world: self.dimension, pos, face, whole, simulate }))
+    }
+
+    /// needs api 2.5, dropItem keeping the components
+    pub fn dropWhole(self, pos: [f64; 3], whole: WholeStack, motion: [f64; 3], delay: i32) -> Result<Entity>
+    {
+        let id: i32 =
+            expectInt(call(InventoryRequest::DropWhole { world: self.dimension, pos, whole, motion, delay }))?;
+        Ok(Entity { world: self, id })
+    }
+}
+
+/// needs api 2.5, takes up to count items from a place with their components, none when it is empty; simulate only
+/// looks and also reads StackRef::Hooked
+pub fn takeWhole(at: StackRef, count: i32, simulate: bool) -> Result<Option<WholeStack>>
+{
+    crate::reply::expectWhole(call(InventoryRequest::TakeWhole { at, count, simulate }))
+}
+
+/// needs api 2.5, puts a whole stack at a place, into an empty slot or onto the same item, damage and components,
+/// answers what did not fit; simulate only looks
+pub fn putWhole(at: StackRef, whole: WholeStack, simulate: bool) -> Result<i32>
+{
+    expectInt(call(InventoryRequest::PutWhole { at, whole, simulate }))
+}
+
+/// needs api 2.5, moves up to count items from one place to another with their components in one call, answers how
+/// many moved
+pub fn moveStack(from: StackRef, to: StackRef, count: i32) -> Result<i32>
+{
+    expectInt(call(InventoryRequest::MoveStack { from, to, count }))
 }
 
 /// a data component on a stack in place, readable for any component and writable for this mod's own namespace

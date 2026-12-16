@@ -7,7 +7,7 @@ use crate::{
 use mod_protocol::Identifier;
 use mod_protocol::abi::{
     BlockPos, EntityField, EntityInfo, InventoryRequest, NetRequest, PlayerRequest, RegistryRequest, ScreenRequest,
-    StackData, StoredRequest, Target, WorldRequest,
+    StackData, StoredRequest, Target, WholeStack, WorldRequest,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -45,6 +45,12 @@ impl Player
     pub fn give(self, stack: ItemStack) -> Result<()>
     {
         expectUnit(call(PlayerRequest::Give { player: self.id, stack: stack.raw()? }))
+    }
+
+    /// needs api 2.5, give keeping the components, what does not fit drops at the player's feet
+    pub fn giveWhole(self, whole: WholeStack) -> Result<()>
+    {
+        expectUnit(call(InventoryRequest::GiveWhole { player: self.id, whole }))
     }
 
     /// needs api 1.20, holds its current item in use for ticks, the item's onUsingTick, onStoppedUsing and onUseFinish

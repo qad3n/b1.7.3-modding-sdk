@@ -47,7 +47,7 @@ pub use mod_protocol::abi::{
     LootView, MachineRecipeView, MachineSlot, MachineView, MediaInfo, MediaLimit, MediaStatus, ModelOp,
     ModifierOperation, MusicSpec, Permission, PlayerLayer, Pose, PoseInput, Priority, RayHit, RecipeShape, RecipeView,
     RegistryKind, Song, SpawnEntry, StackData, StackRef, StateData, StructurePiece, StructureSpec, StructureStart,
-    TankLevel, Target, UseAction, Worn, capability,
+    TankLevel, Target, UseAction, WholeStack, Worn, capability,
 };
 pub use mod_protocol::handshake::ChannelDirection as Direction;
 use mod_protocol::identifier::IdentifierError;
@@ -270,6 +270,12 @@ impl ItemStack
     }
 
     pub fn toRaw(&self) -> Result<StackData> { self.raw() }
+
+    /// needs api 2.5, the item, count and damage of a whole stack, without its components
+    pub fn ofWhole(whole: &WholeStack) -> ItemStack
+    {
+        ItemStack { item: ItemRef::Named(whole.item.clone()), count: whole.count, damage: whole.damage }
+    }
 
     /// needs api 1.33, the item's stack size, durability, subtypes and block shape
     /// from api 1.47 cached per content epoch by item and damage

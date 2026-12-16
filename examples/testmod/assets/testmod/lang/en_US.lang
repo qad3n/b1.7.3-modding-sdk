@@ -1,4 +1,8 @@
 tile.testmod.charged_ore.name=Charged Ore
 tile.testmod.machine.name=Test Machine
+tile.testmod.pedestal.name=Pedestal
+tile.testmod.dial.name=Dial
 item.testmod.spark.name=Spark
+item.testmod.spark_pick.name=Spark Pickaxe
+item.testmod.spark_snack.name=Spark Snack
 key.testmod.toggle_hud=Toggle HUD

@@ -184,6 +184,35 @@ pub enum StackRef
 
     /// api 2.3: the stack an item name, icon or tooltip call is asking about, read only and only during that call
     Hooked,
+
+    /// api 2.5: the stack a player carries on the mouse in an open window
+    Cursor
+    {
+        player: i32
+    },
+
+    /// api 2.5: one slot of an entity's own inventory, a chest minecart's
+    Entity
+    {
+        world: i32, id: i32, slot: i32
+    },
+
+    /// api 2.5: the stack of a dropped item entity
+    Item
+    {
+        world: i32, id: i32
+    },
+}
+
+/// api 2.5: a stack with its components, the item by name so a mod can save it and get it back after a remap; a mod
+/// carries it and hands it back whole, it never needs to read the components
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
+pub struct WholeStack
+{
+    pub item: Identifier,
+    pub count: i32,
+    pub damage: i32,
+    pub components: std::collections::BTreeMap<String, Vec<u8>>,
 }
 
 /// a block and the values of its named properties, vanilla blocks report their metadata as meta

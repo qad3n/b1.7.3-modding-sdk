@@ -2,7 +2,7 @@ use crate::Identifier;
 use crate::abi::{
     BlockInfo, ContainerSwap, EnergyDemand, EnergyLevel, EntityInfo, FeatureInfo, FluidBlock, FluidStack, ItemInfo,
     JobMatch, Located, LootView, MachineView, RayHit, RecipeView, SpawnEntry, StackData, StateData, StructureStart,
-    TankLevel, Worn,
+    TankLevel, WholeStack, Worn,
 };
 use serde::{Deserialize, Serialize};
 
@@ -75,4 +75,6 @@ pub enum HostReply
     Tank(Option<TankLevel>),
     /// api 2.1
     Media(super::MediaStatus),
+    /// api 2.5: a whole stack, none when the place was empty
+    Whole(Option<WholeStack>),
 }

@@ -350,7 +350,14 @@ impl InventoryRequest
             | InventoryRequest::InsertItem { .. }
             | InventoryRequest::ExtractItem { .. }
             | InventoryRequest::SetEntitySlot { .. }
-            | InventoryRequest::ExtractMatching { .. } => CallSide::Authority,
+            | InventoryRequest::ExtractMatching { .. }
+            | InventoryRequest::TakeWhole { .. }
+            | InventoryRequest::PutWhole { .. }
+            | InventoryRequest::MoveStack { .. }
+            | InventoryRequest::ExtractWhole { .. }
+            | InventoryRequest::InsertWhole { .. }
+            | InventoryRequest::DropWhole { .. }
+            | InventoryRequest::GiveWhole { .. } => CallSide::Authority,
 
             InventoryRequest::InventorySlot { .. }
             | InventoryRequest::CursorStack { .. }
