@@ -104,7 +104,7 @@ impl Event
         }
     }
 
-    /// adds a drop to a harvest or death event
+    /// adds a drop to a harvest or `living_drops` event, the only two whose drops the host spawns
     pub fn addDrop(&mut self, stack: ItemStack)
     {
         let Ok(raw) = stack.toRaw()
@@ -113,9 +113,12 @@ impl Event
             return;
         };
 
-        if let EventData::Drops { drops, .. } | EventData::Death { drops, .. } = &mut self.m_envelope.data
+        let kind: EventKind = self.m_envelope.kind;
+        match &mut self.m_envelope.data
         {
-            drops.push(raw);
+            EventData::Drops { drops, .. } => drops.push(raw),
+            EventData::Death { drops, .. } if kind == EventKind::LivingDrops => drops.push(raw),
+            _ => crate::warn(&format!("addDrop on a {kind:?} event spawns nothing, add drops in living_drops")),
         }
     }
 
