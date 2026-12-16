@@ -77,6 +77,22 @@ impl Player
         expectFloat(call(PlayerRequest::DigSpeed { player: self.id, block })).unwrap_or(1.0)
     }
 
+    /// needs api 2.2, how fast what it holds breaks a block, not slowed by water or by being off the ground
+    pub fn toolSpeed(self, block: impl Into<crate::BlockRef>) -> f32
+    {
+        let Ok(block) = block.into().id()
+        else
+        {
+            return 1.0;
+        };
+
+        expectFloat(call(PlayerRequest::ToolSpeed { player: self.id, block })).unwrap_or(1.0)
+    }
+
+    /// needs api 2.2, what it holds breaks the block faster than a bare hand, as ItemTool's list does, a sword counts
+    /// on every block as it does in beta
+    pub fn toolEffective(self, block: impl Into<crate::BlockRef>) -> bool { self.toolSpeed(block) > 1.0 }
+
     pub fn held(self) -> Option<ItemStack>
     {
         expectStack(call(PlayerRequest::HeldStack { player: self.id })).ok().flatten().map(ItemStack::fromRaw)

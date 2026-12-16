@@ -257,7 +257,9 @@ impl WorldRequest
             | WorldRequest::FluidAt { .. }
             | WorldRequest::BlockDrops { .. }
             | WorldRequest::BlockDensity { .. }
-            | WorldRequest::BlockDropStack { .. } => CallSide::Any,
+            | WorldRequest::BlockDropStack { .. }
+            | WorldRequest::Difficulty { .. }
+            | WorldRequest::HasTile { .. } => CallSide::Any,
         }
     }
 }
@@ -327,7 +329,8 @@ impl PlayerRequest
             | PlayerRequest::SetItemInUse { .. }
             | PlayerRequest::StopUsingItem { .. }
             | PlayerRequest::HasAchievement { .. }
-            | PlayerRequest::StatValue { .. } => CallSide::Any,
+            | PlayerRequest::StatValue { .. }
+            | PlayerRequest::ToolSpeed { .. } => CallSide::Any,
         }
     }
 }

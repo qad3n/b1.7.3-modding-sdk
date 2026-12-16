@@ -522,6 +522,18 @@ impl World
         expectBool(call(WorldRequest::IsAuthority { world: self.dimension })).unwrap_or(false)
     }
 
+    /// needs api 2.2, 0 peaceful to 3 hard, a client answers the server's value once it arrived after joining
+    pub fn difficulty(self) -> Result<i32> { expectInt(call(WorldRequest::Difficulty { world: self.dimension })) }
+
+    /// needs api 2.2, false while the difficulty cannot be read
+    pub fn peaceful(self) -> bool { self.difficulty().is_ok_and(|difficulty| difficulty == 0) }
+
+    /// needs api 2.2, whether the block here keeps a tile entity, vanilla chests, furnaces and signs included
+    pub fn hasTile(self, pos: BlockPos) -> bool
+    {
+        expectBool(call(WorldRequest::HasTile { world: self.dimension, pos })).unwrap_or(false)
+    }
+
     pub fn spawnItem(self, pos: [f64; 3], stack: ItemStack) -> Result<()>
     {
         expectUnit(call(EntityRequest::SpawnItem { world: self.dimension, pos, stack: stack.raw()? }))

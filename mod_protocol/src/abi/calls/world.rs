@@ -239,4 +239,18 @@ pub enum WorldRequest
     {
         world: i32, pos: BlockPos, kind: i32, data: i32
     },
+
+    /// api 2.2: the difficulty the world plays on, 0 peaceful to 3 hard, a mirroring client answers the server's
+    /// value and an error until the server sent it; answered with Int
+    Difficulty
+    {
+        world: i32
+    },
+
+    /// api 2.2: whether the block here keeps a tile entity, vanilla chests, furnaces and signs included, as
+    /// Block.isBlockContainer, and never makes one; answered with Bool
+    HasTile
+    {
+        world: i32, pos: BlockPos
+    },
 }

@@ -112,4 +112,12 @@ pub enum PlayerRequest
         player: i32,
         slot: Identifier,
     },
+
+    /// api 2.2: how fast what the player holds breaks a block, InventoryPlayer.getStrVsBlock with mod tool rules, not
+    /// slowed by water or by being off the ground as DigSpeed is; answered with Float
+    ToolSpeed
+    {
+        player: i32,
+        block: i32,
+    },
 }
