@@ -764,7 +764,8 @@ fn strides(low: BlockPos, high: BlockPos) -> [i32; 3]
 fn span(from: i32, to: i32) -> i64 { i64::from(to) - i64::from(from) + 1 }
 
 /// needs api 2.5, takes up to count items from a place with their components, none when it is empty; simulate only
-/// looks and also reads StackRef::Hooked
+/// looks and also reads StackRef::Hooked; refused like any take on a client of a server, where stackComponent reads
+/// the hooked stack
 pub fn takeWhole(at: StackRef, count: i32, simulate: bool) -> Result<Option<WholeStack>>
 {
     crate::reply::expectWhole(call(InventoryRequest::TakeWhole { at, count, simulate }))
