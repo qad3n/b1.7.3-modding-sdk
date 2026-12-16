@@ -568,11 +568,7 @@ pub(crate) fn handle(call: GuestCall) -> GuestReply
 
         GuestCall::Screen { handler, op } => match get(|tables| tables.m_screens.get(handler as usize))
         {
-            Some(screen) => match crate::screen::run(&mut *screen.borrow_mut(), op)
-            {
-                Some(list) => GuestReply::Draw(list),
-                None => GuestReply::Bool(true),
-            },
+            Some(screen) => crate::screen::enter(handler, &screen, op).unwrap_or(GuestReply::Bool(true)),
             None => GuestReply::Error(format!("no screen {handler}")),
         },
 
@@ -587,7 +583,7 @@ pub(crate) fn handle(call: GuestCall) -> GuestReply
 
         GuestCall::Overlay { handler, op } => match get(|tables| tables.m_overlays.get(handler as usize))
         {
-            Some(overlay) => crate::screen::runOverlay(&mut *overlay.borrow_mut(), op),
+            Some(overlay) => crate::screen::enterOverlay(&overlay, op),
             None => GuestReply::Error(format!("no overlay {handler}")),
         },
 

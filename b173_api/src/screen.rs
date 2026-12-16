@@ -1,5 +1,6 @@
 use crate::ItemStack;
-use mod_protocol::abi::{DrawList, DrawOp, ScreenOp};
+use mod_protocol::abi::{DrawList, DrawOp, GuestReply, OverlayOp, ScreenOp};
+use std::cell::RefCell;
 
 // colors of the b1.7.3 container sheets
 mod gui
@@ -158,6 +159,13 @@ pub trait Screen
     fn mouse(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn release(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn key(&mut self, _character: char, _key: i32) {}
+    /// needs api 2.7, key that answers true to keep the key from the vanilla keys, as a focused text field
+    /// does with the inventory key, escape still closes the screen
+    fn keyCaptured(&mut self, character: char, key: i32) -> bool
+    {
+        self.key(character, key);
+        false
+    }
     fn tick(&mut self) {}
     fn close(&mut self) {}
 }
@@ -178,39 +186,83 @@ pub trait Overlay
     fn exclusive(&mut self) -> bool { false }
 }
 
-pub(crate) fn runOverlay(overlay: &mut dyn Overlay, op: mod_protocol::abi::OverlayOp) -> mod_protocol::abi::GuestReply
+thread_local! {
+    // ops that reached a screen while one of its own callbacks ran, by screen handler in arrival order
+    static DEFERRED: RefCell<Vec<(u32, ScreenOp)>> = const { RefCell::new(Vec::new()) };
+}
+
+// a callback that closes or opens a screen makes the host send this screen an op before the callback returns
+// so that op waits and runs after it, which also puts a close after the callback that caused it
+pub(crate) fn enter(handler: u32, screen: &RefCell<dyn Screen>, op: ScreenOp) -> Option<GuestReply>
 {
-    match op
+    let Ok(mut busy) = screen.try_borrow_mut()
+    else
     {
-        mod_protocol::abi::OverlayOp::Draw { size, mouse } =>
+        // a frame drawn later has no use so only state changes wait
+        if !matches!(op, ScreenOp::Draw { .. })
         {
-            let mut draw: Draw = Draw::default();
-            overlay.draw(&mut draw, size, mouse);
-            mod_protocol::abi::GuestReply::Draw(draw.m_list)
+            DEFERRED.with(|deferred| deferred.borrow_mut().push((handler, op)));
         }
+        return None;
+    };
 
-        mod_protocol::abi::OverlayOp::Mouse { x, y, button } =>
-        {
-            mod_protocol::abi::GuestReply::Bool(overlay.mouse(x, y, button))
-        }
+    let reply: Option<GuestReply> = run(&mut *busy, op);
 
-        mod_protocol::abi::OverlayOp::Key { character, key, hovered } =>
-        {
-            let character: char = char::from_u32(character).unwrap_or('\0');
-            mod_protocol::abi::GuestReply::Bool(overlay.key(character, key, hovered.map(ItemStack::fromRaw)))
-        }
+    while let Some(next) = deferred(handler)
+    {
+        run(&mut *busy, next);
+    }
 
-        mod_protocol::abi::OverlayOp::Scroll { x, y, delta } =>
-        {
-            mod_protocol::abi::GuestReply::Bool(overlay.scroll(x, y, delta))
-        }
+    reply
+}
 
-        mod_protocol::abi::OverlayOp::Cover { x, y } => mod_protocol::abi::GuestReply::Bool(overlay.covered(x, y)),
-        mod_protocol::abi::OverlayOp::Exclusive => mod_protocol::abi::GuestReply::Bool(overlay.exclusive()),
+fn deferred(handler: u32) -> Option<ScreenOp>
+{
+    DEFERRED.with(|deferred| {
+        let mut deferred: std::cell::RefMut<Vec<(u32, ScreenOp)>> = deferred.borrow_mut();
+        let index: usize = deferred.iter().position(|(owner, _)| *owner == handler)?;
+        Some(deferred.remove(index).1)
+    })
+}
+
+// an overlay asked again from inside its own callback, such as the exclusive check of a screen that callback opened,
+// answers as an overlay that takes nothing and draws nothing
+pub(crate) fn enterOverlay(overlay: &RefCell<dyn Overlay>, op: OverlayOp) -> GuestReply
+{
+    match overlay.try_borrow_mut()
+    {
+        Ok(mut overlay) => runOverlay(&mut *overlay, op),
+        Err(_) => GuestReply::Bool(false),
     }
 }
 
-pub(crate) fn run(screen: &mut dyn Screen, op: ScreenOp) -> Option<DrawList>
+fn runOverlay(overlay: &mut dyn Overlay, op: OverlayOp) -> GuestReply
+{
+    match op
+    {
+        OverlayOp::Draw { size, mouse } =>
+        {
+            let mut draw: Draw = Draw::default();
+            overlay.draw(&mut draw, size, mouse);
+            GuestReply::Draw(draw.m_list)
+        }
+
+        OverlayOp::Mouse { x, y, button } => GuestReply::Bool(overlay.mouse(x, y, button)),
+
+        OverlayOp::Key { character, key, hovered } =>
+        {
+            let character: char = char::from_u32(character).unwrap_or('\0');
+            GuestReply::Bool(overlay.key(character, key, hovered.map(ItemStack::fromRaw)))
+        }
+
+        OverlayOp::Scroll { x, y, delta } => GuestReply::Bool(overlay.scroll(x, y, delta)),
+
+        OverlayOp::Cover { x, y } => GuestReply::Bool(overlay.covered(x, y)),
+        OverlayOp::Exclusive => GuestReply::Bool(overlay.exclusive()),
+    }
+}
+
+fn run(screen: &mut dyn Screen, op: ScreenOp) -> Option<GuestReply>
 {
     match op
     {
@@ -220,12 +272,18 @@ pub(crate) fn run(screen: &mut dyn Screen, op: ScreenOp) -> Option<DrawList>
         {
             let mut draw: Draw = Draw::default();
             screen.draw(&mut draw, mouse, partial);
-            return Some(draw.m_list);
+            return Some(GuestReply::Draw(draw.m_list));
         }
 
         ScreenOp::Button { id } => screen.button(id),
         ScreenOp::Mouse { x, y, button } => screen.mouse(x, y, button),
-        ScreenOp::Key { character, key } => screen.key(char::from_u32(character).unwrap_or('\0'), key),
+        ScreenOp::Key { character, key } =>
+        {
+            if screen.keyCaptured(char::from_u32(character).unwrap_or('\0'), key)
+            {
+                return Some(GuestReply::Captured);
+            }
+        }
         ScreenOp::Tick => screen.tick(),
         ScreenOp::Close => screen.close(),
         ScreenOp::Release { x, y, button } => screen.release(x, y, button),

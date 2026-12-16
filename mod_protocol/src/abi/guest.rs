@@ -698,6 +698,8 @@ pub enum GuestReply
     Fluid(Option<FluidStack>),
     /// api 2.6: a whole stack, none for nothing
     Whole(Option<WholeStack>),
+    /// api 2.7: a screen kept a key for itself, so the vanilla keys other than escape do nothing with it
+    Captured,
 }
 
 /// api 1.42: what a loot condition or count rule knows about one roll, the dying entity and its killer still in the
