@@ -55,16 +55,23 @@ impl World
     /// needs api 1.26, simulate leaves the items where they are
     pub fn extractItem(self, pos: BlockPos, face: i32, max: i32, simulate: bool) -> Option<ItemStack>
     {
-        expectStack(call(InventoryRequest::ExtractItem { world: self.dimension, pos, face, max, simulate }))
-            .ok()
-            .flatten()
-            .map(ItemStack::fromRaw)
+        expectStack(crate::rt::logged(call(InventoryRequest::ExtractItem {
+            world: self.dimension,
+            pos,
+            face,
+            max,
+            simulate,
+        })))
+        .ok()
+        .flatten()
+        .map(ItemStack::fromRaw)
     }
 
     /// needs api 1.46, the leaf at pos starts checking whether a log still holds it, as a broken log tells its leaves
     pub fn checkLeafDecay(self, pos: BlockPos) -> bool
     {
-        expectBool(call(WorldRequest::CheckLeafDecay { world: self.dimension, pos })).unwrap_or(false)
+        expectBool(crate::rt::logged(call(WorldRequest::CheckLeafDecay { world: self.dimension, pos })))
+            .unwrap_or(false)
     }
 
     /// needs api 1.44, as extractItem, taking only a stack the filter accepts
@@ -79,7 +86,7 @@ impl World
     {
         let call: InventoryRequest =
             InventoryRequest::ExtractMatching { world: self.dimension, pos, face, filter, max, simulate };
-        expectStack(crate::rt::call(call)).ok().flatten().map(ItemStack::fromRaw)
+        expectStack(crate::rt::logged(crate::rt::call(call))).ok().flatten().map(ItemStack::fromRaw)
     }
 
     /// needs api 1.33, the capability bits a block offers from a face: items, fluids and energy
@@ -99,7 +106,7 @@ impl World
     {
         let request: SharedRequest =
             SharedRequest::SendEnergy { world: self.dimension, pos, face, kind: kind.clone(), amount, simulate };
-        expectLong(call(request)).unwrap_or(0)
+        expectLong(crate::rt::logged(call(request))).unwrap_or(0)
     }
 
     /// what a block holds of an energy kind and the most it can hold, in the kind asked for; none when the block
@@ -118,7 +125,7 @@ impl World
     {
         let request: SharedRequest =
             SharedRequest::TakeEnergy { world: self.dimension, pos, face, kind: kind.clone(), amount, simulate };
-        expectLong(call(request)).unwrap_or(0)
+        expectLong(crate::rt::logged(call(request))).unwrap_or(0)
     }
 
     /// sets what this mod's own tile holds in the energy buffer it declared, in the buffer's kind
@@ -148,13 +155,19 @@ impl World
     {
         let request: SharedRequest =
             SharedRequest::FillFluid { world: self.dimension, pos, face, stack: stack.clone(), simulate };
-        expectInt(call(request)).unwrap_or(0)
+        expectInt(crate::rt::logged(call(request))).unwrap_or(0)
     }
 
     /// needs api 1.33, takes up to max fluid out of a block from a face
     pub fn drainFluid(self, pos: BlockPos, face: i32, max: i32, simulate: bool) -> Option<FluidStack>
     {
-        expectFluid(call(SharedRequest::DrainFluid { world: self.dimension, pos, face, max, simulate }))
+        expectFluid(crate::rt::logged(call(SharedRequest::DrainFluid {
+            world: self.dimension,
+            pos,
+            face,
+            max,
+            simulate,
+        })))
     }
 
     /// needs api 1.33, the registered fluid a block holds, vanilla water and lava included

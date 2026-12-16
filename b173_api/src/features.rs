@@ -232,7 +232,12 @@ impl World
         }
 
         let seed: i64 = random.nextLong();
-        expectBool(call(WorldgenRequest::PlaceFeature { feature: id, world: self.dimension, pos, seed }))
-            .unwrap_or(false)
+        expectBool(crate::rt::logged(call(WorldgenRequest::PlaceFeature {
+            feature: id,
+            world: self.dimension,
+            pos,
+            seed,
+        })))
+        .unwrap_or(false)
     }
 }

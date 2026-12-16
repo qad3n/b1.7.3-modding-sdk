@@ -76,7 +76,7 @@ pub fn call(request: impl Into<HostCall>) -> HostReply
 }
 
 thread_local! {
-    // failures of result-less calls already logged, a call that fails every tick is reported once
+    // failures the caller cannot see already logged, a call that fails every tick is reported once
     static REPORTED: std::cell::RefCell<std::collections::HashSet<String>> =
         std::cell::RefCell::new(std::collections::HashSet::new());
 }
@@ -91,6 +91,22 @@ pub(crate) fn fire(request: impl Into<HostCall>)
         other => format!("unexpected host reply {other:?}"),
     };
 
+    report(reason);
+}
+
+// a refusal that a wrapper turns into a neutral answer such as 0 or none is logged once per reason
+pub(crate) fn logged(reply: HostReply) -> HostReply
+{
+    if let HostReply::Error(reason) = &reply
+    {
+        report(reason.clone());
+    }
+
+    reply
+}
+
+fn report(reason: String)
+{
     let fresh: bool = REPORTED.with(|reported| reported.borrow_mut().insert(reason.clone()));
     if fresh
     {

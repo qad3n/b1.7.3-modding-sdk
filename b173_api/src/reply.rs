@@ -162,7 +162,7 @@ pub(crate) fn expectId(reply: HostReply) -> Option<Identifier>
 // saved mod data, the default when nothing was stored, and a warning plus the default when it no longer decodes
 pub(crate) fn fetchData<T: DeserializeOwned + Default>(reply: HostReply) -> T
 {
-    let bytes: Vec<u8> = expectBytes(reply).unwrap_or_default();
+    let bytes: Vec<u8> = expectBytes(crate::rt::logged(reply)).unwrap_or_default();
     if bytes.is_empty()
     {
         return T::default();

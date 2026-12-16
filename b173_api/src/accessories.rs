@@ -66,6 +66,6 @@ impl Player
             return false;
         };
 
-        expectBool(call(PlayerRequest::SwapAccessory { player: self.id, slot })).unwrap_or(false)
+        expectBool(crate::rt::logged(call(PlayerRequest::SwapAccessory { player: self.id, slot }))).unwrap_or(false)
     }
 }
