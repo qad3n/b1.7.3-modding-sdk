@@ -147,6 +147,40 @@ pub fn ownIdentifier(name: &str) -> Result<Identifier> { Ok(Identifier::parseIn(
 #[deprecated(note = "use toBytes")]
 pub fn bytes<T: Serialize>(value: &T) -> Vec<u8> { toBytes(value) }
 
-pub fn fromBytes<T: DeserializeOwned>(bytes: &[u8]) -> Result<T> { crate::world::decode(bytes) }
+// reads toBytes output and the stored form setSynced and the data setters write, as a pose's synced bytes
+pub fn fromBytes<T: DeserializeOwned>(bytes: &[u8]) -> Result<T> { Ok(mod_protocol::wire::decodeStored(bytes)?) }
 
 pub fn toBytes<T: Serialize>(value: &T) -> Vec<u8> { crate::world::encode(value) }
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+    use serde::Deserialize;
+
+    const SWELL: f32 = 0.75;
+    const TARGET: i32 = 42;
+
+    #[derive(Serialize, Deserialize, PartialEq, Debug, Default)]
+    struct Shown
+    {
+        m_dark: bool,
+        m_swell: f32,
+        m_target: Option<i32>,
+    }
+
+    #[test]
+    fn from_bytes_reads_synced_bytes_as_set_synced_stores_them_and_plain_to_bytes()
+    {
+        let shown: Shown = Shown { m_dark: true, m_swell: SWELL, m_target: Some(TARGET) };
+
+        // setSynced stores through encodeStored and PoseInput.synced carries those bytes unchanged
+        let stored: Vec<u8> = mod_protocol::wire::encodeStored(&shown);
+        let positional: Option<Shown> = crate::world::decode(&stored).ok();
+        assert_ne!(positional.as_ref(), Some(&shown), "the positional decode poses used before misreads stored bytes");
+        assert_eq!(fromBytes::<Shown>(&stored).ok(), Some(shown), "fromBytes reads the stored form");
+
+        let plain: Shown = Shown { m_dark: false, m_swell: SWELL, m_target: None };
+        assert_eq!(fromBytes::<Shown>(&toBytes(&plain)).ok(), Some(plain), "toBytes output still reads back");
+    }
+}
