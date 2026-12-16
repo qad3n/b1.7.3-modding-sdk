@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
+use std::path::{Component, Path};
 
 pub const RECIPE_FILE: &str = "assets.toml";
 // widest canvas or output a compose step may ask for so a recipe cannot exhaust memory
@@ -254,7 +255,9 @@ impl Compose
 }
 
 // a relative path that stays below the folder it is joined to
+// a colon is refused because windows reads c: as a drive that replaces the folder on join
 pub fn inside(path: &str) -> bool
 {
-    !path.is_empty() && !path.starts_with('/') && !path.contains('\\') && path.split('/').all(|part| part != "..")
+    let plain: bool = Path::new(path).components().all(|component| matches!(component, Component::Normal(_)));
+    !path.is_empty() && !path.contains('\\') && !path.contains(':') && plain
 }
