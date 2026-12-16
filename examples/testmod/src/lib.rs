@@ -496,7 +496,7 @@ fn registerEvents(ctx: &mut RegisterCtx) -> Result<()>
         services::sendInterMod("energy", "hello", &"testmod says hi".to_owned());
     })?;
 
-    ctx.events().on::<LivingDeath>(Priority::Normal, |event| {
+    ctx.events().on::<LivingDrops>(Priority::Normal, |event| {
         if event.entityKind().is_some_and(|kind| kind.path() == "creeper")
             && event.world().is_some_and(|world| world.chance(0.25))
         {
