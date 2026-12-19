@@ -58,7 +58,7 @@ Check `ctx.isAuthority()` before you change the world, and check everything a cl
 Working well with other mods (API 1.1):
 
 - Name things, never number them. Compare `world.blockState(pos)` names, not numeric ids.
-- Named block states: `ctx.blocks().states(name, BlockStatesSpec)`. A block can have up to 256 states. Use `ctx.state()` and `ctx.setState()` to read and write them.
+- Named block states: `ctx.blocks().states(name, BlockStatesSpec)`. A block can have up to 65536 states. Use `ctx.state()` and `ctx.setState()` to read and write them.
 - Per-stack data: `stackComponent` and `setStackComponent` with a `StackRef`. You can write only `<modid>:*` components, and stacks with different components don't merge.
 - Data on things you don't own goes in your mod's own slot:
   - entity: `entity.setData`, `setSynced`

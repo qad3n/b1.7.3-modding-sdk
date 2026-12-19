@@ -109,10 +109,10 @@ pub mod chunk
     pub const BLOCK_COUNT: usize = 32768;
 }
 
-/// a chunk's blocks in the b1.7.3 layout, index x << 11 | z << 7 | y, with ids up to 4095 and 4 bit metadata
+/// a chunk's blocks in the b1.7.3 layout, index x << 11 | z << 7 | y, with whole block ids and 4 bit metadata
 pub struct ChunkBlocks
 {
-    pub m_blocks: Vec<u16>,
+    pub m_blocks: Vec<u32>,
     pub m_meta: Vec<u8>,
 }
 
@@ -145,7 +145,7 @@ impl ChunkBlocks
         }
 
         let index: usize = Self::index(x, y, z);
-        self.m_blocks[index] = block as u16;
+        self.m_blocks[index] = block as u32;
         self.m_meta[index] = (meta & 15) as u8;
     }
 }

@@ -669,10 +669,11 @@ pub enum GuestReply
     Event(EventEnvelope),
     Draw(DrawList),
     Error(String),
-    /// every block of a chunk in the index order x << 11 | z << 7 | y, with one metadata nibble per byte
+    /// every block of a chunk in the index order x << 11 | z << 7 | y, with one metadata nibble per byte, ids are
+    /// varints on the wire so widening them from 16 bits changed no byte an older mod or loader writes
     Chunk
     {
-        blocks: Vec<u16>,
+        blocks: Vec<u32>,
         meta: Vec<u8>,
     },
     Pose(Pose),
