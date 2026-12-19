@@ -233,12 +233,33 @@ impl From<&ItemRef> for ItemRef
     fn from(item: &ItemRef) -> ItemRef { item.clone() }
 }
 
-/// a biome source's answer for one chunk, one biome index per column with x fastest; grass and leaves take the
-/// vanilla colorizer's colour from the biome's temperature and rainfall
+/// a biome source's answer for one chunk, one index into the source's biome list per column with x fastest; grass
+/// and leaves take the vanilla colorizer's colour from the biome's temperature and rainfall. The list has no length
+/// limit, an index past 255 needs a loader of api 2.9
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ChunkBiomes
 {
-    pub biomes: Vec<u8>,
+    pub biomes: Vec<u32>,
+}
+
+impl ChunkBiomes
+{
+    /// from indices of any integer width, as a layer stack of bytes gives them
+    pub fn of<T: Into<u32>>(indices: impl IntoIterator<Item = T>) -> ChunkBiomes
+    {
+        ChunkBiomes { biomes: indices.into_iter().map(Into::into).collect() }
+    }
+
+    // the reply every loader reads while each index fits a byte, the wide one otherwise
+    pub(crate) fn reply(self) -> mod_protocol::abi::GuestReply
+    {
+        let narrow: Option<Vec<u8>> = self.biomes.iter().map(|index| u8::try_from(*index).ok()).collect();
+        match narrow
+        {
+            Some(biomes) => mod_protocol::abi::GuestReply::Biomes { biomes },
+            None => mod_protocol::abi::GuestReply::BiomesWide { biomes: self.biomes },
+        }
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]

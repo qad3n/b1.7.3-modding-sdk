@@ -677,11 +677,7 @@ pub(crate) fn handle(call: GuestCall) -> GuestReply
 
         GuestCall::BiomeSource { handler, chunk } => match get(|tables| tables.m_biomeSources.get(handler as usize))
         {
-            Some(source) =>
-            {
-                let biomes: crate::ChunkBiomes = source(&chunk);
-                GuestReply::Biomes { biomes: biomes.biomes }
-            }
+            Some(source) => source(&chunk).reply(),
 
             None => GuestReply::Error(format!("no biome source {handler}")),
         },

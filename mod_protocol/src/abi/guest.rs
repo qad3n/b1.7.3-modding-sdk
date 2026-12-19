@@ -678,7 +678,8 @@ pub enum GuestReply
     },
     Pose(Pose),
     Lines(Vec<String>),
-    /// api 1.7: one entry per column of a chunk, x fastest, an index into the source's biome list
+    /// api 1.7: one entry per column of a chunk, x fastest, an index into the source's biome list; a source that
+    /// names an index past 255 answers BiomesWide instead
     Biomes
     {
         biomes: Vec<u8>,
@@ -701,6 +702,11 @@ pub enum GuestReply
     Whole(Option<WholeStack>),
     /// api 2.7: a screen kept a key for itself, so the vanilla keys other than escape do nothing with it
     Captured,
+    /// api 2.9: as Biomes with an index of any size, so a source's biome list has no length limit
+    BiomesWide
+    {
+        biomes: Vec<u32>,
+    },
 }
 
 /// api 1.42: what a loot condition or count rule knows about one roll, the dying entity and its killer still in the
