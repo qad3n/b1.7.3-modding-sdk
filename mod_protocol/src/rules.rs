@@ -306,7 +306,9 @@ impl EntityRequest
             | EntityRequest::MobList
             | EntityRequest::EntitiesIn { .. }
             | EntityRequest::Accessories { .. }
-            | EntityRequest::AccessoryWhole { .. } => CallSide::Any,
+            | EntityRequest::AccessoryWhole { .. }
+            | EntityRequest::Uid { .. }
+            | EntityRequest::ByUid { .. } => CallSide::Any,
         }
     }
 }

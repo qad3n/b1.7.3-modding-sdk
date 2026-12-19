@@ -191,4 +191,17 @@ pub enum EntityRequest
     {
         world: i32, entity: i32, slot: Identifier, whole: Option<WholeStack>
     },
+
+    /// api 2.10: the uid that names an entity for the life of the save, answered with Uid; an entity gets one when
+    /// first asked on the side that owns it, a client knows it once the server sent it and None when no save is open
+    Uid
+    {
+        world: i32, id: i32
+    },
+
+    /// api 2.10: the loaded entity a uid names, answered with Entity and None when no loaded entity holds it
+    ByUid
+    {
+        uid: u64
+    },
 }

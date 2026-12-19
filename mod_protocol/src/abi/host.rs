@@ -79,4 +79,6 @@ pub enum HostReply
     Whole(Option<WholeStack>),
     /// api 2.6: block states as id * 16 + meta
     Blocks(Vec<u32>),
+    /// api 2.10: an entity uid
+    Uid(Option<u64>),
 }

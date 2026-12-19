@@ -1,12 +1,14 @@
 use super::{World, encodeStored};
 use crate::rt::{call, fire};
-use crate::{IntoName, ItemStack, Result, expectBool, expectDouble, expectInt, expectStack, expectUnit, fetchData};
+use crate::{
+    IntoName, ItemStack, Result, expectBool, expectDouble, expectEntity, expectInt, expectStack, expectUnit, fetchData,
+};
 use mod_protocol::Identifier;
 use mod_protocol::abi::{
     BlockPos, EntityField, EntityInfo, EntityRequest, HostReply, InventoryRequest, ModifierOperation, StoredRequest,
 };
-use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 
 // the damage type of a hit that names none
 const GENERIC_DAMAGE: &str = "minecraft:generic";
@@ -18,9 +20,30 @@ pub struct Entity
     pub id: i32,
 }
 
+/// names one entity for the life of the save on server and client; store this, never the entity id, which only
+/// names an entity while it is loaded
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct EntityUid(pub u64);
+
+impl EntityUid
+{
+    /// the loaded entity this uid names, in any world, None when it is not loaded or is gone
+    pub fn find(self) -> Option<EntityInfo> { expectEntity(call(EntityRequest::ByUid { uid: self.0 })) }
+}
+
 impl Entity
 {
     pub fn info(self) -> Option<EntityInfo> { self.world.entity(self.id) }
+
+    /// api 2.10: given on first ask on the side that owns the entity, None on a client the server has not told yet
+    pub fn uid(self) -> Option<EntityUid>
+    {
+        match call(EntityRequest::Uid { world: self.world.dimension, id: self.id })
+        {
+            HostReply::Uid(uid) => uid.map(EntityUid),
+            _ => None,
+        }
+    }
 
     pub fn setPosition(self, pos: [f64; 3]) -> Result<()>
     {

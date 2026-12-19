@@ -22,7 +22,7 @@ mod player;
 mod rules;
 
 pub use block::BlockCtx;
-pub use entity::Entity;
+pub use entity::{Entity, EntityUid};
 pub use player::{Player, allPlayers, broadcast, displayName, send, setWorldTime};
 pub use rules::{gameRule, setGameRule};
 
