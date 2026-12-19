@@ -197,4 +197,18 @@ pub enum InventoryRequest
     {
         world: i32, pos: BlockPos, slot: i32, stack: StackData
     },
+
+    /// api 2.11: the side of the square crafting grid in the window a player has open, 3 at a workbench or a mod
+    /// screen with a craft slot, 2 in the inventory, as its client sees it; answered with Size, 0 by 0 for a window
+    /// with no grid
+    OpenGrid
+    {
+        player: i32
+    },
+
+    /// api 2.11: one slot of that grid in row order, as its client sees it, answered with Stack
+    GridSlot
+    {
+        player: i32, slot: i32
+    },
 }

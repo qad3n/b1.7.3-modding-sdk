@@ -6,8 +6,8 @@ use crate::{
 };
 use mod_protocol::Identifier;
 use mod_protocol::abi::{
-    BlockPos, EntityField, EntityInfo, InventoryRequest, NetRequest, PlayerRequest, RegistryRequest, ScreenRequest,
-    StackData, StoredRequest, Target, WholeStack, WorldRequest,
+    BlockPos, EntityField, EntityInfo, HostReply, InventoryRequest, NetRequest, PlayerRequest, RegistryRequest,
+    ScreenRequest, StackData, StoredRequest, Target, WholeStack, WorldRequest,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -35,6 +35,23 @@ impl Player
     pub fn openSlot(self, slot: i32) -> Option<ItemStack>
     {
         expectStack(call(InventoryRequest::OpenSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
+    }
+
+    /// needs api 2.11, the side of the square crafting grid in the window it has open, 0 when that window has none;
+    /// its slots are StackRef::Grid
+    pub fn grid(self) -> i32
+    {
+        match call(InventoryRequest::OpenGrid { player: self.id })
+        {
+            HostReply::Size(side, _) => side,
+            _ => 0,
+        }
+    }
+
+    /// needs api 2.11, a slot of that grid in row order, as its client sees it
+    pub fn gridSlot(self, slot: i32) -> Option<ItemStack>
+    {
+        expectStack(call(InventoryRequest::GridSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
     }
 
     pub fn chat(self, message: &str)

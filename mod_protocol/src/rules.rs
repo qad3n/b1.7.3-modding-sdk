@@ -380,7 +380,9 @@ impl InventoryRequest
             | InventoryRequest::ContainedFluid { .. }
             | InventoryRequest::FillContainer { .. }
             | InventoryRequest::DrainContainer { .. }
-            | InventoryRequest::FluidContainers => CallSide::Any,
+            | InventoryRequest::FluidContainers
+            | InventoryRequest::OpenGrid { .. }
+            | InventoryRequest::GridSlot { .. } => CallSide::Any,
         }
     }
 }

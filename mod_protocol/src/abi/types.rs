@@ -202,6 +202,13 @@ pub enum StackRef
     {
         world: i32, id: i32
     },
+
+    /// api 2.11: one slot of the crafting grid in the window a player has open, in row order, the grid OpenGrid
+    /// measures
+    Grid
+    {
+        player: i32, slot: i32
+    },
 }
 
 /// api 2.5: a stack with its components, the item by name so a mod can save it and get it back after a remap; a mod
