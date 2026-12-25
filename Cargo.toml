@@ -27,6 +27,12 @@ manual_isolate_lowest_one = "allow"
 needless_range_loop = "allow"
 type_complexity = "allow"
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 opt-level = "s"
 lto = true
