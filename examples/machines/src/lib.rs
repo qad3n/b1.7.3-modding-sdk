@@ -12,7 +12,6 @@ struct Generator
     produced: i64,
 }
 
-// every few seconds the generator pushes energy into each battery next to it, found through the lookup
 struct GeneratorTile;
 
 #[tile_behavior]

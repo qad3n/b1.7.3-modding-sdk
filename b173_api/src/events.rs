@@ -3,7 +3,6 @@ use mod_protocol::Identifier;
 pub use mod_protocol::abi::EventData;
 use mod_protocol::abi::{BlockPos, EventEnvelope, EventKind, StackData};
 
-/// one fired event, listeners read it, cancel it, set its result or change its data
 pub struct Event
 {
     pub(crate) m_envelope: EventEnvelope,
@@ -104,7 +103,7 @@ impl Event
         }
     }
 
-    /// adds a drop to a harvest or `living_drops` event, the only two whose drops the host spawns
+    /// only for harvest and `living_drops` events
     pub fn addDrop(&mut self, stack: ItemStack)
     {
         let Ok(raw) = stack.toRaw()
@@ -210,7 +209,7 @@ mod tests
         static WARNINGS: Cell<u32> = const { Cell::new(0) };
     }
 
-    // stands in for the host import so a native test links and counts warnings
+    // lets a native test link and count warnings
     #[unsafe(no_mangle)]
     extern "C" fn host_log(level: u32, _pointer: u32, _length: u32)
     {
@@ -220,7 +219,7 @@ mod tests
         }
     }
 
-    // a numeric stack never asks the host, this only lets a native test link
+    // lets a native test link
     #[unsafe(no_mangle)]
     extern "C" fn host_call(_pointer: u32, _length: u32) -> u64 { unreachable!("the addDrop test makes no host call") }
 

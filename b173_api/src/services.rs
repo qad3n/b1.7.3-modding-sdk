@@ -6,13 +6,11 @@ use mod_protocol::abi::{BlockPos, HostReply, MetaRequest, SharedRequest};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-/// a provider answers named methods with bytes its own api crate defines
 pub trait Service
 {
     fn call(&self, method: &str, args: &[u8]) -> Result<Vec<u8>>;
 }
 
-/// answers an api at a block position, such as energy storage at a machine
 pub trait Lookup
 {
     fn call(&self, world: i32, pos: BlockPos, side: i32, method: &str, args: &[u8]) -> Result<Vec<u8>>;
@@ -35,7 +33,6 @@ pub fn callService<A: Serialize, R: DeserializeOwned>(name: &str, version: u32, 
     decode(&bytes)
 }
 
-/// None when no mod answers that api at the block
 pub fn lookup<A: Serialize, R: DeserializeOwned>(
     api: &str,
     world: i32,
@@ -61,7 +58,7 @@ pub fn lookup<A: Serialize, R: DeserializeOwned>(
     }
 }
 
-/// delivered once after every mod finished setup, so send it while registering or in setup
+/// send before setup ends
 pub fn sendInterMod<T: Serialize>(to: &str, kind: &str, data: &T)
 {
     fire(SharedRequest::SendInterMod { to: to.to_owned(), kind: kind.to_owned(), data: encode(data) });

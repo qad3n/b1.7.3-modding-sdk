@@ -6,10 +6,6 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::marker::PhantomData;
 
-/// needs api 1.52, a value of type T this mod keeps per entity, declared once as a static:
-/// `static MOOD: EntityState<Mood> = EntityState::new("mood");`
-/// The loader keeps it and drops it when the entity leaves its world, so nothing leaks and no map of entity ids is
-/// needed. saved() writes it with the entity's save; for players kept() also carries it through death
 pub struct EntityState<T>
 {
     m_key: &'static str,
@@ -32,7 +28,6 @@ impl<T> EntityState<T>
 
 impl<T: Serialize + DeserializeOwned + Default> EntityState<T>
 {
-    /// the value, or T's default when none was set
     pub fn get(&self, entity: Entity) -> T { self.find(entity).unwrap_or_default() }
 
     pub fn find(&self, entity: Entity) -> Option<T>

@@ -4,7 +4,7 @@ use mod_protocol::abi::{
 };
 use mod_protocol::spec::{BlockMethod, EffectMethod, EntityMethod, ItemMethod, TileMethod};
 
-/// write the methods you need inside an impl marked #[block_behavior], only those cross from the game into wasm
+/// only written methods cross into wasm
 pub trait BlockBehavior
 {
     fn onActivated(&self, _ctx: &mut BlockCtx, _player: Player) -> bool { false }
@@ -28,28 +28,21 @@ pub trait BlockBehavior
     fn canProvidePower(&self) -> bool { false }
     fn texture(&self, _face: i32, _meta: i32) -> i32 { 0 }
     fn colorMultiplier(&self, _ctx: &mut BlockCtx) -> u32 { 0xFFFFFF }
-    /// needs api 1.12, a face's sprite slot from where the block stands, as Block.getBlockTexture; None keeps texture
     fn faceTexture(&self, _ctx: &mut BlockCtx, _face: i32) -> Option<i32> { None }
-    /// needs api 1.45, a face's sprite for a named state, preferred over texture; None keeps texture or the spec's
     fn textureFor(&self, _face: i32, _state: &StateData) -> Option<String> { None }
-    /// needs api 1.13, the share of the block one tick of the player's digging breaks, 0 for unbreakable; None keeps
-    /// beta's hardness and tool speed
+    /// 0 means unbreakable and None keeps beta strength
     fn strength(&self, _ctx: &mut BlockCtx, _player: Player) -> Option<f32> { None }
-    /// needs api 1.13, a sprite drawn over a face after the block, as a glowing rune
     fn overlay(&self, _ctx: &mut BlockCtx, _face: i32) -> Option<FaceOverlay> { None }
-    /// needs api 1.14, quarter turns of each face's sprite by face index, as a block drawn on its side
+    /// quarter turns per face
     fn faceRotations(&self, _ctx: &mut BlockCtx) -> Option<[u8; 6]> { None }
-    /// needs api 1.33, the faces a connecting block joins where it stands, a bit per face index; model cuboids whose
-    /// connect names a face show only with its bit, and the loader keeps the answer for the rest of the tick
+    /// one bit per face and cached per tick
     fn connections(&self, _ctx: &mut BlockCtx) -> u8 { 0 }
-    /// needs api 1.33, how bright the block draws given the light where it stands, as a machine lit up by work
     fn brightness(&self, _ctx: &mut BlockCtx, _base: f32) -> Option<f32> { None }
-    /// needs api 1.53, an event World::blockEvent sent to this block, on the server and on every client near it
     fn onBlockEvent(&self, _ctx: &mut BlockCtx, _kind: i32, _data: i32) {}
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "block_behavior") }
 }
 
-/// a held item use either passes through or replaces the stack in hand, so Done(None) uses the whole stack up
+/// an empty Done uses up the whole stack
 pub enum Use
 {
     Pass,
@@ -70,23 +63,15 @@ pub trait ItemBehavior
     fn strVsBlock(&self, _stack: ItemStack, _block: i32) -> f32 { 1.0 }
     fn canHarvest(&self, _block: i32) -> bool { false }
     fn onCrafted(&self, _stack: ItemStack, _player: Player) {}
-    /// needs api 1.20, how many ticks the item can be held in use, 0 for an item never held; onRightClick starts the
-    /// use with Player::setItemInUse
     fn useDuration(&self, _stack: ItemStack) -> i32 { 0 }
-    /// needs api 1.20, how the player holds it in use, a bow also narrows the view while it draws
+    /// bow narrows the view
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::None }
-    /// needs api 1.20, every tick it is held in use, left ticks to go
     fn onUsingTick(&self, _world: World, _player: Player, _stack: ItemStack, _left: i32) {}
-    /// needs api 1.20, the player let go with left ticks to go, as ItemBow.onPlayerStoppedUsing
     fn onStoppedUsing(&self, _world: World, _player: Player, _stack: ItemStack, _left: i32) -> Use { Use::Pass }
-    /// needs api 1.20, the use ran its whole duration, as Item.onEaten
     fn onUseFinish(&self, _world: World, _player: Player, _stack: ItemStack) -> Use { Use::Pass }
-    /// needs api 1.23, the item sheet slot shown while held in use for used ticks, None keeps the usual icon
     fn useIcon(&self, _stack: ItemStack, _used: i32) -> Option<i32> { None }
-    /// needs api 1.33, the name one stack shows in place of the item's own, as a map or template numbers itself
     fn name(&self, _stack: ItemStack) -> Option<String> { None }
-    /// needs api 2.3, the item sheet slot one stack shows, None keeps icon by damage; name, iconStack and tooltips
-    /// read the stack's components with stackComponent(StackRef::Hooked, ..)
+    /// needs api 2.3
     fn iconStack(&self, _stack: ItemStack) -> Option<i32> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "item_behavior") }
 }
@@ -96,16 +81,14 @@ pub trait EntityBehavior
     fn onTick(&self, _entity: Entity, _info: &EntityInfo) {}
     fn onLivingUpdate(&self, _entity: Entity, _info: &EntityInfo) {}
     fn onInteract(&self, _entity: Entity, _player: Player) -> bool { false }
-    /// None cancels the hit, Some changes the damage
+    /// no value cancels the hit
     fn onHurt(&self, _entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32> { Some(amount) }
     fn onDeath(&self, _entity: Entity, _source: Option<i32>) {}
     fn canSpawn(&self, _entity: Entity, _info: &EntityInfo) -> bool { true }
-    /// client only, the draw program for this frame of the entity's spec model
     fn pose(&self, _input: &PoseInput) -> Pose { Pose::default() }
-    /// implementing this replaces the template's AI, the entity only does what this does
+    /// replaces the template AI
     fn onAi(&self, _entity: Entity, _info: &EntityInfo) {}
-    /// needs api 1.28, EntityLiving.moveEntityWithHeading with the entity's own or its rider's input; true when this
-    /// moved it, false leaves the move to the template; Entity::accelerate, step and animateWalk build a move
+    /// false leaves the move to the template
     fn onTravel(&self, _entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool { false }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "entity_behavior") }
 }
@@ -114,36 +97,26 @@ pub trait TileBehavior
 {
     fn onTick(&self, _ctx: &mut BlockCtx) {}
     fn onRemoved(&self, _ctx: &mut BlockCtx) {}
-    /// needs api 1.20, the ops that draw the tile's registered model this frame, in block space from its lower corner
     fn pose(&self, _ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose { Pose::default() }
-    /// needs api 1.33, a stack offered from a face by a pipe, a machine or World::insertItem, the count left over;
-    /// simulate changes nothing, and without this the tile's slots take it as a chest would
+    /// returns the leftover count
     fn insertItem(&self, _ctx: &mut BlockCtx, _face: i32, stack: ItemStack, _simulate: bool) -> i32 { stack.count }
-    /// needs api 1.33, up to max items given out of a face; without this the first filled slot gives them
     fn extractItem(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<ItemStack> { None }
-    /// needs api 1.33, the energy kind the tile takes from a face and the packet sizes it takes now, None takes none;
-    /// write it together with receiveEnergy
+    /// write together with receiveEnergy
     fn energyDemand(&self, _ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand> { None }
-    /// needs api 1.33, energy pushed in from a face in the kind energyDemand named, the amount taken
     fn receiveEnergy(&self, _ctx: &mut BlockCtx, _face: i32, _amount: i64, _simulate: bool) -> i64 { 0 }
-    /// needs api 1.33, fluid poured in from a face, the amount taken; write it together with drainFluid
+    /// write together with drainFluid
     fn fillFluid(&self, _ctx: &mut BlockCtx, _face: i32, _stack: &FluidStack, _simulate: bool) -> i32 { 0 }
-    /// needs api 1.33, up to max of the fluid given out of a face
     fn drainFluid(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<FluidStack> { None }
-    /// needs api 2.3, a player is about to take count items out of a screen's outputSlot, by click or shift click and
-    /// before anything moves; pay the inputs here and answer true, or false to leave the items, asked on the authority
+    /// needs api 2.3 and pays the inputs here
     fn takeOutput(&self, _ctx: &mut BlockCtx, _slot: i32, _count: i32, _player: Player) -> bool { true }
-    /// needs api 2.6, insertItem with the whole stack and its components, asked instead of insertItem when written;
-    /// keep the WholeStack to hand it back whole, the count left over
+    /// needs api 2.6 and replaces insertItem
     fn insertWhole(&self, _ctx: &mut BlockCtx, _face: i32, whole: WholeStack, _simulate: bool) -> i32 { whole.count }
-    /// needs api 2.6, extractItem handing out a whole stack the tile keeps in its own data, asked instead of
-    /// extractItem when written
+    /// needs api 2.6 and replaces extractItem
     fn extractWhole(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<WholeStack> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "tile_behavior") }
 }
 
-/// needs api 1.29, write the methods you need inside an impl marked #[effect_behavior]; onTick also runs on a client
-/// for its own player, check World::isAuthority before changing the world
+/// onTick also runs on clients
 pub trait EffectBehavior
 {
     fn onAdded(&self, _entity: Entity, _level: i32) {}
@@ -234,7 +207,7 @@ pub(crate) const TILE_METHODS: [(&str, TileMethod); 12] = [
 pub(crate) const EFFECT_METHODS: [(&str, EffectMethod); 3] =
     [("onAdded", EffectMethod::Added), ("onTick", EffectMethod::Tick), ("onRemoved", EffectMethod::Removed)];
 
-// the attribute macro replaces overridden, so this default only runs for an impl that forgot it
+// runs only without the attribute macro
 fn unmarked(name: &str, attribute: &str) -> &'static [&'static str]
 {
     crate::warn(&format!("{name} has no #[{attribute}] attribute, the game calls none of its methods"));

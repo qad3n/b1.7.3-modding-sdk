@@ -13,7 +13,7 @@ mod lcg
     pub const MASK: i64 = (1 << 48) - 1;
 }
 
-/// java.util.Random, so ported generators draw the same numbers as the Java game
+/// draws the same numbers as java.util.Random
 pub struct Random
 {
     m_seed: Cell<i64>,
@@ -44,7 +44,7 @@ impl Random
 
     pub fn nextInt(&self) -> i32 { self.next(32) }
 
-    /// java throws for a bound below one, ported code never passes one so it returns zero instead
+    /// zero for a bound below one
     pub fn nextIntBounded(&self, n: i32) -> i32
     {
         if n <= 0
@@ -109,7 +109,7 @@ pub mod chunk
     pub const BLOCK_COUNT: usize = 32768;
 }
 
-/// a chunk's blocks in the b1.7.3 layout, index x << 11 | z << 7 | y, with whole block ids and 4 bit metadata
+/// indexed `x<<11|z<<7|y`
 pub struct ChunkBlocks
 {
     pub m_blocks: Vec<u32>,
@@ -150,7 +150,7 @@ impl ChunkBlocks
     }
 }
 
-/// net.minecraft.src.MathHelper, the table sine keeps ported generators drawing the same shapes
+/// table sine like net.minecraft.src.MathHelper
 pub mod math
 {
     use std::sync::OnceLock;
@@ -171,7 +171,7 @@ pub mod math
 
     pub fn cos(value: f32) -> f32 { table()[((value * TABLE_SCALE + 16384.0) as i32 & 0xFFFF) as usize] }
 
-    // sqrt_double rounds to a float so every vanilla length and distance carries that rounding
+    // rounds to float like sqrt_double
     pub fn sqrt(value: f64) -> f32 { value.sqrt() as f32 }
 
     pub fn floor(value: f64) -> i32

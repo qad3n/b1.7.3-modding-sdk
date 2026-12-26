@@ -8,17 +8,15 @@ pub enum ConfigScope
     Server,
 }
 
-/// a typed option, key is name or category.name and a category becomes a table in config/<modid>.toml
+/// key is name or category.name
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct ConfigOption
 {
     pub key: String,
-    /// shown in the mod menu, empty uses the name part of the key
     pub label: String,
     pub comment: String,
     pub scope: ConfigScope,
     pub kind: ConfigKind,
-    /// the mod reads the value once, so a change shows after a restart
     pub restart: bool,
 }
 
@@ -64,7 +62,7 @@ impl ConfigKind
         }
     }
 
-    /// the canonical text of a value, or why it does not fit this option
+    /// answers canonical text or the refusal reason
     pub fn check(&self, text: &str) -> Result<String, String>
     {
         let trimmed: &str = text.trim();

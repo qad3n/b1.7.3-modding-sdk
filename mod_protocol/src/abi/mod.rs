@@ -41,11 +41,9 @@ pub use world::{
     StructureStart,
 };
 
-/// guest exports b173_alloc, b173_free, b173_dispatch and b173_abi; host imports live in module b173
 pub const ABI_VERSION: u32 = 4;
 
-/// abi 4 moved declarations and stored data to the named form and dropped doubled calls, so older guests do not load;
-/// from here variants only append and named structs only gain defaulted fields
+/// variants only append from abi 4 on
 pub const ABI_MIN_VERSION: u32 = 4;
 
 pub const IMPORT_MODULE: &str = "b173";
@@ -67,7 +65,7 @@ pub mod imports
 
 pub type Handle = u32;
 
-/// a returned buffer is packed as pointer in the high word and length in the low word
+/// pointer in the high word
 pub fn packBuffer(pointer: u32, length: u32) -> u64 { ((pointer as u64) << 32) | length as u64 }
 
 pub fn unpackBuffer(packed: u64) -> (u32, u32) { ((packed >> 32) as u32, packed as u32) }

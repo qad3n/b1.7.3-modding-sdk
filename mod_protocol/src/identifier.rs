@@ -45,7 +45,7 @@ impl fmt::Display for IdentifierError
 
 impl std::error::Error for IdentifierError {}
 
-/// shared namespaces such as c for common tags may be one letter, mod ids need two
+/// one letter is enough unlike mod ids
 pub fn isValidNamespace(namespace: &str) -> bool
 {
     (1..=limits::NAMESPACE_MAX).contains(&namespace.len())
@@ -92,7 +92,6 @@ impl Identifier
         }
     }
 
-    /// a bare path resolves into the given namespace, as mods write their own content
     pub fn parseIn(text: &str, namespace: &str) -> Result<Identifier, IdentifierError>
     {
         if text.contains(':')

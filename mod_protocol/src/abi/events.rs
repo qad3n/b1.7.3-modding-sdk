@@ -71,13 +71,11 @@ pub enum EventKind
     KeyInput,
     ClientTick,
     Custom,
-    /// api 1.52: an entity left its world for good or for now, by death, despawn, chunk unload or travel
     EntityRemove,
-    /// api 2.0: a lightning bolt is about to burn an entity, canceled the entity is spared
     LightningStrike,
 }
 
-/// catalog name of each event kind, the hooks.toml rows use the same names
+/// names match the hooks.toml rows
 pub const EVENT_NAMES: [(EventKind, &str); 57] = [
     (EventKind::Setup, "setup"),
     (EventKind::ClientSetup, "client_setup"),
@@ -290,7 +288,6 @@ pub enum EventData
     },
 }
 
-/// listeners may cancel or set a result, monitor listeners only read
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct EventEnvelope
 {

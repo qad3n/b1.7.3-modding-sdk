@@ -1,4 +1,3 @@
-# build output
 /target/
 /examples/*/target/
 **/*.rs.bk
@@ -10,12 +9,10 @@
 /run/
 *.log
 
-# editors
 .idea/
 .vscode/
 *.swp
 *~
 
-# os
 .DS_Store
 Thumbs.db

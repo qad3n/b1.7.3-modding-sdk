@@ -29,8 +29,6 @@ pub use viewer::ViewerRequest;
 pub use world::{BLOCKS_LIMIT, WorldRequest};
 pub use worldgen::WorldgenRequest;
 
-// one row per group: the enum of every request a mod can make, and the conversion that lets a call site name only
-// its group
 macro_rules! host_calls
 {
     ($($group:ident($call:ident),)*) =>

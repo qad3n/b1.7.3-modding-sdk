@@ -8,7 +8,6 @@ license.workspace = true
 [features]
 default = ["framing"]
 framing = ["dep:flate2"]
-# data file parsing shared by the loader and cargo b173 check
 data = ["dep:toml"]
 
 [dependencies]

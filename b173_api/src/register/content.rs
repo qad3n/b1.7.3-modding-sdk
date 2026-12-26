@@ -41,8 +41,6 @@ pub struct ConfigTasks;
 
 impl ConfigTasks
 {
-    /// needs api 1.54, a step every joining client with this mod runs before play: send runs on the server and gives
-    /// the bytes for the named player, empty to skip; receive runs on the client and refuses the join with an error
     pub fn register(
         &self,
         name: &str,
@@ -60,8 +58,6 @@ pub struct Attachments;
 
 impl Components
 {
-    /// needs api 1.51, an item stack component type named <modid>:<name>; synced values reach clients with every
-    /// stack the server sends, so tooltips and models can read them
     pub fn register(&self, name: &str, synced: bool) -> Result<crate::refs::ComponentRef>
     {
         registered(name, |id| ContentRequest::RegisterComponent { name: id.to_string(), synced })
@@ -70,7 +66,6 @@ impl Components
 
 impl Attachments
 {
-    /// tells the loader about an attachment of this mod and how to treat it, once, before any use
     pub fn declare<T: serde::Serialize + serde::de::DeserializeOwned>(
         &self,
         attachment: &crate::Attachment<T>,
@@ -79,8 +74,7 @@ impl Attachments
         attachment.declare()
     }
 
-    /// runs the handler when a synced attachment of this mod changes on a holder the player's game can see, with the
-    /// new value or none when it was cleared; on a multiplayer client and in single player, never on a server
+    /// never runs on a server
     pub fn watch<T: serde::Serialize + serde::de::DeserializeOwned + 'static>(
         &self,
         attachment: &crate::Attachment<T>,
@@ -93,8 +87,6 @@ impl Attachments
 
 impl DamageTypes
 {
-    /// needs api 1.48, a damage type named <modid>:<name> for Entity::damageAs; its behaviour comes from damage type
-    /// tags such as minecraft:bypasses_armor or minecraft:is_fire
     pub fn register(&self, name: &str, spec: impl Build<DamageTypeSpec>) -> Result<DamageRef>
     {
         let spec: DamageTypeSpec = spec.build()?;
@@ -104,8 +96,6 @@ impl DamageTypes
 
 impl Energies
 {
-    /// needs api 1.33, an energy kind named <modid>:<name> and its worth in the loader's shared base unit, so machines
-    /// of other mods convert to and from it
     pub fn register(&self, name: &str, spec: impl Build<EnergySpec>) -> Result<EnergyRef>
     {
         let spec: EnergySpec = spec.build()?;
@@ -115,7 +105,6 @@ impl Energies
 
 impl GameRules
 {
-    /// read it with world::gameRule and change it with world::setGameRule or /gamerule under <modid>:<name>
     pub fn register(&self, name: &str, spec: impl Build<GameRuleSpec>) -> Result<GameRuleRef>
     {
         let spec: GameRuleSpec = spec.build()?;
@@ -125,7 +114,6 @@ impl GameRules
 
 impl Attributes
 {
-    /// read it with Entity::attribute and change it with Entity::setModifier
     pub fn register(&self, name: &str, spec: impl Build<AttributeSpec>) -> Result<AttributeRef>
     {
         let spec: AttributeSpec = spec.build()?;
@@ -144,7 +132,6 @@ impl Achievements
 
 impl Stats
 {
-    /// count it with Player::addStat, the stats screen lists it under the mod stats with its title
     pub fn register(&self, name: &str, spec: impl Build<StatSpec>) -> Result<StatRef>
     {
         let spec: StatSpec = spec.build()?;
@@ -169,7 +156,6 @@ impl Effects
         registered(name, |id| ContentRequest::RegisterEffect { name: id.to_string(), spec })
     }
 
-    /// needs api 1.29, the effect also runs the behavior's onAdded, onTick and onRemoved
     pub fn registerWith(
         &self,
         name: &str,
@@ -192,8 +178,6 @@ impl Fluids
         registered(name, |id| ContentRequest::RegisterFluid { name: id.to_string(), spec })
     }
 
-    /// needs api 1.44, full holds amount millibuckets of fluid and drains to empty, none when it is used up; a fluid's
-    /// own bucket is registered with the fluid
     pub fn container(&self, full: &str, empty: Option<&str>, fluid: &str, amount: i32) -> Result<()>
     {
         crate::containers::register(full, empty, fluid, amount)
@@ -202,26 +186,21 @@ impl Fluids
 
 impl Loot
 {
-    /// adds drops to a block, replace drops its beta ones
     pub fn block(&self, block: &str, spec: LootSpec) -> Result<()> { setLoot(RegistryKind::Block, block, spec) }
 
     pub fn entity(&self, entity: &str, spec: LootSpec) -> Result<()> { setLoot(RegistryKind::Entity, entity, spec) }
 
-    /// needs api 1.33, a chest loot table structures roll with rollLoot and recipe viewers list
     pub fn chest(&self, table: &str, spec: LootSpec) -> Result<()>
     {
         expectUnit(call(ContentRequest::SetChestLoot { table: ownIdentifier(table)?, spec }))
     }
 
-    /// needs api 1.40, a weighted pool for a block, entity or chest table of any mod, each roll picking one entry;
-    /// a pool naming loot conditions or count rules needs api 1.42
     pub fn pool(&self, target: LootTarget, id: &str, pool: impl Into<ConditionalPoolSpec>) -> Result<()>
     {
         let id: Identifier = ownIdentifier(id)?;
         expectUnit(call(ContentRequest::AddConditionalPool { target, id, pool: pool.into() }))
     }
 
-    /// needs api 1.42, a loot condition any mod's pools name, label is how recipe viewers show it
     pub fn condition(&self, name: &str, label: &str, handler: impl Fn(&LootQuery) -> bool + 'static) -> Result<()>
     {
         let handler: u32 = dispatch::addLootCondition(Rc::new(handler));
@@ -232,7 +211,6 @@ impl Loot
         }))
     }
 
-    /// needs api 1.42, a rule giving the count of a drop, for pools of any mod
     pub fn count(&self, name: &str, label: &str, handler: impl Fn(&LootQuery) -> i32 + 'static) -> Result<()>
     {
         let handler: u32 = dispatch::addLootCount(Rc::new(handler));
@@ -240,7 +218,6 @@ impl Loot
     }
 }
 
-/// needs api 1.42, one loot roll as conditions and count rules see it
 pub struct LootQuery
 {
     pub world: crate::World,
@@ -269,7 +246,6 @@ impl LootQuery
     }
 }
 
-/// needs api 1.40, a weighted loot pool built up entry by entry
 pub struct PoolBuilder
 {
     pub m_spec: ConditionalPoolSpec,
@@ -277,13 +253,11 @@ pub struct PoolBuilder
 
 impl PoolBuilder
 {
-    /// rolled from rolls to most times
     pub fn new(rolls: i32, most: i32) -> Self
     {
         Self { m_spec: ConditionalPoolSpec { rolls, max_rolls: Some(most), entries: Vec::new() } }
     }
 
-    /// an item picked with weight, from count to most of it
     pub fn entry(mut self, item: &str, weight: i32, count: i32, most: i32) -> Result<Self>
     {
         let item: Identifier = ownIdentifier(item)?;
@@ -307,14 +281,13 @@ impl PoolBuilder
         }
     }
 
-    /// a pick that drops nothing
     pub fn nothing(mut self, weight: i32) -> Self
     {
         self.m_spec.entries.push(Self::pick(None, weight, 1, None));
         self
     }
 
-    /// the entry added last only takes part when a player made the kill
+    /// changes the last entry
     pub fn byPlayer(mut self) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -324,7 +297,7 @@ impl PoolBuilder
         self
     }
 
-    /// the entry added last only takes part for a block broken with this metadata
+    /// changes the last entry
     pub fn blockMeta(mut self, meta: i32) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -334,7 +307,7 @@ impl PoolBuilder
         self
     }
 
-    /// the entry added last drops its item with this damage value
+    /// changes the last entry
     pub fn damage(mut self, damage: i32) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -344,7 +317,7 @@ impl PoolBuilder
         self
     }
 
-    /// needs api 1.42, the entry added last only takes part when the named condition passes
+    /// changes the last entry
     pub fn when(mut self, condition: &str) -> Result<Self>
     {
         let condition: Identifier = ownIdentifier(condition)?;
@@ -355,7 +328,7 @@ impl PoolBuilder
         Ok(self)
     }
 
-    /// needs api 1.42, the entry added last sits out when the named condition passes
+    /// changes the last entry
     pub fn unless(mut self, condition: &str) -> Result<Self>
     {
         let condition: Identifier = ownIdentifier(condition)?;
@@ -366,7 +339,7 @@ impl PoolBuilder
         Ok(self)
     }
 
-    /// needs api 1.42, the entry added last drops as many as the named count rule gives
+    /// changes the last entry
     pub fn countBy(mut self, rule: &str) -> Result<Self>
     {
         let rule: Identifier = ownIdentifier(rule)?;
@@ -399,7 +372,6 @@ impl Tags
         }))
     }
 
-    /// entries may name other tags as #ns:path or be optional, replace also drops the vanilla members (api 1.15)
     pub fn addEntries(&self, registry: RegistryKind, tag: &str, entries: Vec<TagEntry>, replace: bool) -> Result<()>
     {
         expectUnit(call(RegistryRequest::AddTagEntries { registry, tag: Identifier::parse(tag)?, entries, replace }))
@@ -407,7 +379,6 @@ impl Tags
 
     pub fn values(&self, registry: RegistryKind, tag: &str) -> Vec<Identifier> { tagValues(registry, tag) }
 
-    /// needs api 1.30
     pub fn of(&self, registry: RegistryKind, id: &Identifier) -> Vec<Identifier> { tagsOf(registry, id) }
 }
 
@@ -426,7 +397,6 @@ pub fn tagValues(registry: RegistryKind, tag: &str) -> Vec<Identifier>
     }
 }
 
-/// needs api 1.30, the tags that hold the id, resolved through nested tags
 pub fn tagsOf(registry: RegistryKind, id: &Identifier) -> Vec<Identifier>
 {
     match call(RegistryRequest::TagsOf { registry, id: id.clone() })
@@ -436,7 +406,6 @@ pub fn tagsOf(registry: RegistryKind, id: &Identifier) -> Vec<Identifier>
     }
 }
 
-/// needs api 1.48, every entry of a registry, vanilla first then mods in name order
 pub fn registryList(registry: RegistryKind) -> Vec<Identifier>
 {
     match call(RegistryRequest::RegistryList { registry })
@@ -446,7 +415,6 @@ pub fn registryList(registry: RegistryKind) -> Vec<Identifier>
     }
 }
 
-// sends one registration under this mod's namespace and hands back its handle
 pub(crate) fn registered<K, TCall: Into<HostCall>>(
     name: &str,
     send: impl FnOnce(&Identifier) -> TCall,

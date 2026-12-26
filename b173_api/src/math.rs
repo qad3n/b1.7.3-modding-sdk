@@ -3,7 +3,7 @@ use mod_protocol::abi::BlockPos;
 
 pub type Vec3 = [f64; 3];
 
-// the float pi EntityLiving.faceEntity divides by, so angles match vanilla to the last bit
+// float pi of EntityLiving.faceEntity
 const FLOAT_PI: f64 = std::f32::consts::PI as f64;
 const HALF_TURN_DEGREES: f64 = 180.0;
 const QUARTER_TURN_DEGREES: f32 = 90.0;
@@ -18,18 +18,18 @@ pub fn dot(a: Vec3, b: Vec3) -> f64 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
 
 pub fn lengthSquared(a: Vec3) -> f64 { dot(a, a) }
 
-// Vec3D.lengthVector, through the float sqrt_double
+// goes through the float sqrt_double
 pub fn length(a: Vec3) -> f64 { f64::from(sqrt(lengthSquared(a))) }
 
 pub fn distanceSquared(a: Vec3, b: Vec3) -> f64 { lengthSquared(sub(a, b)) }
 
-// Vec3D.distanceTo and Entity.getDistance, through the float sqrt_double
+// goes through the float sqrt_double
 pub fn distance(a: Vec3, b: Vec3) -> f64 { length(sub(a, b)) }
 
-// ground length in plain f64 with no float sqrt rounding unlike length
+// plain f64 with no float rounding
 pub fn flatLength(dx: f64, dz: f64) -> f64 { (dx * dx + dz * dz).sqrt() }
 
-// Vec3D.normalize divides each axis by the float length and zeroes a vector shorter than 1.0E-4
+// zeroes vectors shorter than 1.0E-4
 pub fn normalize(a: Vec3) -> Vec3
 {
     const SHORTEST: f64 = 1.0e-4;
@@ -45,7 +45,6 @@ pub fn normalize(a: Vec3) -> Vec3
 
 pub fn lerp(from: Vec3, to: Vec3, t: f64) -> Vec3 { add(from, scale(sub(to, from), t)) }
 
-// the block a point lies in, MathHelper.floor_double on each axis
 pub fn blockOf(pos: Vec3) -> BlockPos { BlockPos::new(floor(pos[0]), floor(pos[1]), floor(pos[2])) }
 
 pub fn centerOf(pos: BlockPos) -> Vec3
@@ -61,7 +60,6 @@ pub fn offset(pos: BlockPos, face: Face) -> BlockPos
     pos.offset(dx, dy, dz)
 }
 
-// the yaw EntityLiving.faceEntity turns to so it looks from one point toward another
 pub fn yawTowards(from: Vec3, to: Vec3) -> f32
 {
     let dx: f64 = to[0] - from[0];
@@ -69,7 +67,7 @@ pub fn yawTowards(from: Vec3, to: Vec3) -> f32
     (dz.atan2(dx) * HALF_TURN_DEGREES / FLOAT_PI) as f32 - QUARTER_TURN_DEGREES
 }
 
-// the pitch EntityLiving.faceEntity tilts to, negative looks up
+// negative looks up like EntityLiving.faceEntity
 pub fn pitchTowards(from: Vec3, to: Vec3) -> f32
 {
     let dx: f64 = to[0] - from[0];
@@ -79,7 +77,7 @@ pub fn pitchTowards(from: Vec3, to: Vec3) -> f32
     -((dy.atan2(flat) * HALF_TURN_DEGREES / FLOAT_PI) as f32)
 }
 
-// the six block faces in net.minecraft.src.Facing order, the index every face parameter of the API uses
+// order of net.minecraft.src.Facing
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Face
 {
@@ -130,7 +128,7 @@ mod tests
 {
     use super::*;
 
-    // input, Vec3D.lengthVector bits and Vec3D.normalize bits from Oracle Java 6u26 running the b1.7.3 bodies
+    // results from Oracle Java 6u26
     const VANILLA: [(Vec3, u64, [u64; 3]); 6] = [
         ([0.3, -1.7, 2.9], 0x400AFFCF80000000, [0x3FB6C194F73A0BBC, 0xBFE01E742F1E72FB, 0x3FEB7F3EAABB78D9]),
         ([12.25, 0.1, -7.5], 0x402CBA5520000000, [0x3FEB4A63737DE25E, 0x3F7C84102515D269, 0xBFE0B56175BAC949]),

@@ -4,7 +4,6 @@ use mod_protocol::identifier::MINECRAFT;
 use std::fmt;
 use std::marker::PhantomData;
 
-/// the registry kinds a Ref can point into, only used as type markers
 pub mod kind
 {
     pub struct Effect;
@@ -29,8 +28,6 @@ pub mod kind
     pub struct Component;
 }
 
-/// a registered entry by name, returned by every register call and taken wherever a name is asked for; it holds
-/// no numeric id, so it stays valid across worlds, servers and remaps
 pub struct Ref<K>
 {
     m_id: Identifier,
@@ -60,7 +57,7 @@ impl<K> Ref<K>
 {
     pub fn new(id: Identifier) -> Self { Ref { m_id: id, m_kind: PhantomData } }
 
-    /// a name of another mod or of vanilla, a bare path is read in this mod's namespace
+    /// a bare name means this mod
     pub fn named(name: &str) -> Result<Self> { Ok(Self::new(Identifier::parseIn(name, &modId())?)) }
 
     pub fn id(&self) -> &Identifier { &self.m_id }
@@ -100,15 +97,14 @@ impl<K> From<Ref<K>> for Identifier
     fn from(value: Ref<K>) -> Identifier { value.m_id }
 }
 
-/// anything that names a registry entry: a Ref, an Identifier, or a name; a bare name without a namespace means
-/// this mod, except where a call says it means vanilla
+/// a bare name means this mod
 pub trait IntoName: Sized
 {
     fn nameIn(self, namespace: &str) -> Result<Identifier>;
 
     fn intoName(self) -> Result<Identifier> { self.nameIn(&modId()) }
 
-    /// a bare name means minecraft, for calls that always took vanilla names such as minecraft:fall
+    /// a bare name means minecraft
     fn vanillaName(self) -> Result<Identifier> { self.nameIn(MINECRAFT) }
 }
 

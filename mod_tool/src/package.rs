@@ -58,7 +58,6 @@ fn compile(root: &Path) -> Result<Option<Vec<u8>>>
     Ok(Some(std::fs::read(&wasm).with_context(|| format!("{} is missing", wasm.display()))?))
 }
 
-// one zip with mod.toml, mod.wasm when the mod has code, assets.toml when it has one, and its data and assets folders
 pub(crate) fn build(root: &Path) -> Result<PathBuf>
 {
     let problems: Vec<String> = check::run(root)?;
@@ -85,7 +84,7 @@ pub(crate) fn build(root: &Path) -> Result<PathBuf>
         writer.write_all(&wasm)?;
     }
 
-    // the recipe ships so each player converts their own download, the downloaded files never do
+    // downloaded files never ship
     if let Ok(recipe) = std::fs::read(root.join(mod_assets::RECIPE_FILE))
     {
         writer.start_file(mod_assets::RECIPE_FILE, options)?;
@@ -106,7 +105,6 @@ pub(crate) fn build(root: &Path) -> Result<PathBuf>
     Ok(output)
 }
 
-// the game's per-user data folder, B173_HOME or the same OS folder the game picks, with the server in its server folder
 fn gameDir(server: bool) -> Result<PathBuf>
 {
     let fromEnv = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
@@ -123,7 +121,7 @@ fn gameDir(server: bool) -> Result<PathBuf>
                 None => home("USERPROFILE")?.join("AppData").join("Roaming"),
             },
             "macos" => home("HOME")?.join("Library").join("Application Support"),
-            // the XDG spec says to ignore a relative XDG_DATA_HOME
+            // XDG ignores relative paths
             _ => match fromEnv("XDG_DATA_HOME").filter(|dir| dir.is_absolute())
             {
                 Some(dir) => dir,
@@ -135,7 +133,6 @@ fn gameDir(server: bool) -> Result<PathBuf>
     Ok(if server { data.join("server") } else { data })
 }
 
-// builds, copies the file into the game's mods folder and starts the game binary there
 pub(crate) fn run(root: &Path, server: bool) -> Result<()>
 {
     let file: PathBuf = build(root)?;

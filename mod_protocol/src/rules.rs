@@ -4,31 +4,24 @@ use crate::abi::{
     WorldgenRequest,
 };
 
-/// who may make a host call
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CallSide
 {
-    /// either side
     Any,
-    /// only the side that owns the world: a dedicated server, or the game in single player
     Authority,
 }
 
-/// when in the loader's life a host call may run
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CallPhase
 {
-    /// any time
     Any,
-    /// only while mods register
     Register,
-    /// while mods register or in the setup, inter mod and load complete callbacks that follow
+    /// also setup and inter mod callbacks
     Loading,
 }
 
 impl HostCall
 {
-    /// registration calls whose tables are read once loading finishes, every other call is Any
     pub fn phase(&self) -> CallPhase
     {
         match self
@@ -91,7 +84,6 @@ impl HostCall
 
 impl ContentRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -142,7 +134,6 @@ impl ContentRequest
 
 impl RegistryRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -179,7 +170,6 @@ impl RegistryRequest
 
 impl WorldgenRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -214,7 +204,6 @@ impl WorldgenRequest
 
 impl WorldRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -270,7 +259,6 @@ impl WorldRequest
 
 impl EntityRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -315,7 +303,6 @@ impl EntityRequest
 
 impl PlayerRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -345,7 +332,6 @@ impl PlayerRequest
 
 impl InventoryRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -389,7 +375,6 @@ impl InventoryRequest
 
 impl StoredRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -420,7 +405,6 @@ impl StoredRequest
 
 impl SharedRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -448,7 +432,6 @@ impl SharedRequest
 
 impl NetRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -463,7 +446,6 @@ impl NetRequest
 
 impl ScreenRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -493,7 +475,6 @@ impl ScreenRequest
 
 impl ViewerRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -509,7 +490,6 @@ impl ViewerRequest
 
 impl MetaRequest
 {
-    /// one row per call, with no catch-all arm, so a new call cannot go unclassified
     pub fn side(&self) -> CallSide
     {
         match self
@@ -546,7 +526,6 @@ impl MediaRequest
 
 impl EntityField
 {
-    /// server ai, damage and pickup state, the rest stays writable on any entity for client prediction and drawing as vanilla does
     pub fn owned(self) -> bool
     {
         match self

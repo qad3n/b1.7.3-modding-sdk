@@ -17,7 +17,7 @@ struct Args
 fn parseArgs() -> Result<Args>
 {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    // cargo passes the subcommand name first when run as cargo b173
+    // cargo passes the subcommand name first
     if args.first().is_some_and(|first| first == "b173")
     {
         args.remove(0);

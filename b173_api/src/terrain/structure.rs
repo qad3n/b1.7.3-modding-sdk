@@ -2,7 +2,7 @@ use super::{Random, chunk};
 use mod_protocol::Identifier;
 use mod_protocol::abi::{BlockPos, StructurePiece, StructureStart};
 
-/// StructureBoundingBox from later versions, inclusive on both corners
+/// inclusive on both corners
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct StructureBox
 {
@@ -10,9 +10,9 @@ pub struct StructureBox
     pub m_max: [i32; 3],
 }
 
-// MapGenStructure.generateStructuresInChunk builds walls from y 1 up through this height
+// top of MapGenStructure.generateStructuresInChunk
 const POPULATE_TOP: i32 = 512;
-// a chunk populates the 16 by 16 columns offset half a chunk from its corner
+// populated columns sit half a chunk over
 const POPULATE_OFFSET: i32 = 8;
 
 impl StructureBox
@@ -47,7 +47,6 @@ impl StructureBox
         }
     }
 
-    /// StructureBoundingBox.expandTo
     pub fn include(&mut self, other: &StructureBox)
     {
         for axis in 0..3
@@ -57,14 +56,12 @@ impl StructureBox
         }
     }
 
-    /// needs api 1.10, the box as a recorded piece with the mod's own name for it
     pub fn piece(&self, label: &str) -> StructurePiece
     {
         StructurePiece { min: self.m_min, max: self.m_max, label: label.to_owned() }
     }
 }
 
-/// needs api 1.10, a start of a kind at its origin whose box spans every piece, the origin alone when there are none
 pub fn start(structure: &Identifier, origin: BlockPos, pieces: Vec<StructurePiece>) -> StructureStart
 {
     let at: [i32; 3] = [origin.x, origin.y, origin.z];
@@ -83,8 +80,7 @@ pub fn start(structure: &Identifier, origin: BlockPos, pieces: Vec<StructurePiec
     StructureStart { structure: structure.clone(), origin, min: bounds.m_min, max: bounds.m_max, pieces }
 }
 
-/// MapGenBase.generate and MapGenStructure.recursiveGenerate: every chunk in range of the generated one is seeded the
-/// same way and draws one int before the structure decides whether it starts there
+/// seeds chunks like MapGenStructure.recursiveGenerate
 pub fn candidates(seed: i64, chunkX: i32, chunkZ: i32, range: i32, mut visit: impl FnMut(i32, i32, &Random))
 {
     let random: Random = Random::withSeed(seed);
@@ -100,7 +96,6 @@ pub fn candidates(seed: i64, chunkX: i32, chunkZ: i32, range: i32, mut visit: im
     }
 }
 
-/// needs api 1.10, the random candidates hands one chunk, so a structure finder asks the same question generation does
 pub fn candidate(seed: i64, chunkX: i32, chunkZ: i32) -> Random
 {
     let random: Random = Random::withSeed(seed);

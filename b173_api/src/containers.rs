@@ -13,14 +13,12 @@ fn swap(call: InventoryRequest) -> Option<ContainerSwap>
     }
 }
 
-/// needs api 1.44, the fluid a stack holds, a water bucket, an oil cell or any mod's container
 pub fn containedFluid(stack: &ItemStack) -> Option<FluidStack>
 {
     let stack: StackData = stack.raw().ok()?;
     crate::expectFluid(call(InventoryRequest::ContainedFluid { stack }))
 }
 
-/// needs api 1.44, the full container one item of an empty stack becomes with fluid and the millibuckets it takes
 pub fn fill(empty: &ItemStack, fluid: impl crate::IntoName) -> Option<(ItemStack, i32)>
 {
     let stack: StackData = empty.raw().ok()?;
@@ -29,7 +27,6 @@ pub fn fill(empty: &ItemStack, fluid: impl crate::IntoName) -> Option<(ItemStack
     Some((ItemStack::fromRaw(filled.stack?), filled.fluid.amount))
 }
 
-/// needs api 1.44, what one item of a full container leaves, none when it is used up, and the fluid it gives
 pub fn drainItem(full: &ItemStack) -> Option<(Option<ItemStack>, FluidStack)>
 {
     let stack: StackData = full.raw().ok()?;
@@ -37,7 +34,6 @@ pub fn drainItem(full: &ItemStack) -> Option<(Option<ItemStack>, FluidStack)>
     Some((drained.stack.map(ItemStack::fromRaw), drained.fluid))
 }
 
-/// needs api 1.44, every fluid container any mod registered, vanilla buckets first
 pub fn fluidContainers() -> Vec<FluidContainerSpec>
 {
     match call(InventoryRequest::FluidContainers)

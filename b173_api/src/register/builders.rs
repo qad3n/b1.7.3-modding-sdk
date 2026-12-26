@@ -11,7 +11,6 @@ use mod_protocol::spec::{
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-/// what register calls take: a builder, or the plain spec it builds
 pub trait Build<S>
 {
     fn build(self) -> Result<S>;
@@ -22,7 +21,7 @@ impl<S> Build<S> for S
     fn build(self) -> Result<S> { Ok(self) }
 }
 
-// a builder keeps the first bad name it was given and register reports it
+// keeps the first bad name for register
 fn note<T>(problem: &mut Option<Error>, value: Result<T>) -> Option<T>
 {
     match value
@@ -54,7 +53,6 @@ macro_rules! build {
     };
 }
 
-/// a status effect: its colour, whether it helps, attribute changes per level and an optional heal or harm
 pub struct Effect
 {
     m_spec: EffectSpec,
@@ -71,15 +69,13 @@ impl Effect
         self
     }
 
-    /// the texture the hud draws for it, a colour square without one; `name#index` picks status icon index from a
-    /// 256 square sheet laid out like later inventory.png, 18 pixel icons eight per row from y 198
+    /// `name#index` picks a status icon
     pub fn icon(mut self, texture: &str) -> Self
     {
         self.m_spec.icon = Some(texture.to_owned());
         self
     }
 
-    /// each level adds the amount once more
     pub fn modifier(mut self, attribute: impl IntoName, amount: f64, operation: ModifierOperation) -> Self
     {
         if let Some(attribute) = note(&mut self.m_problem, attribute.intoName())
@@ -90,7 +86,7 @@ impl Effect
         self
     }
 
-    /// every interval ticks heals a positive amount or hurts a negative one
+    /// heals when positive and hurts when negative
     pub fn every(mut self, interval: i32, amount: i32) -> Self
     {
         self.m_spec.interval = interval;
@@ -101,7 +97,6 @@ impl Effect
 
 build!(Effect => EffectSpec);
 
-/// a mod fluid: its flowing and still blocks, bucket and flow rates
 pub struct Fluid
 {
     m_spec: FluidSpec,
@@ -145,7 +140,6 @@ impl Fluid
 
 build!(Fluid => FluidSpec);
 
-/// a mod particle: a beta particle as base with the parts it changes
 pub struct Particle
 {
     m_spec: ParticleSpec,
@@ -171,7 +165,6 @@ impl Particle
 
 build!(Particle => ParticleSpec);
 
-/// a mod achievement: its lang keys, icon item and the achievement it follows
 pub struct Achievement
 {
     m_spec: AchievementSpec,
@@ -198,7 +191,6 @@ impl Achievement
 
 build!(Achievement => AchievementSpec);
 
-/// a mod stat: its lang key or title and how the stats screen prints its value
 pub struct Stat
 {
     m_spec: StatSpec,
@@ -212,14 +204,12 @@ impl Stat
         Stat { m_spec: StatSpec { title: title.to_owned(), format: StatFormat::Number }, m_problem: None }
     }
 
-    /// the value counts ticks, shown as beta shows time played
     pub fn time(mut self) -> Self
     {
         self.m_spec.format = StatFormat::Time;
         self
     }
 
-    /// the value counts centimetres, shown as beta shows distance walked
     pub fn distance(mut self) -> Self
     {
         self.m_spec.format = StatFormat::Distance;
@@ -229,7 +219,6 @@ impl Stat
 
 build!(Stat => StatSpec);
 
-/// a mod attribute living entities carry, with its default and range
 pub struct Attribute
 {
     m_spec: AttributeSpec,
@@ -253,7 +242,6 @@ impl Attribute
 
 build!(Attribute => AttributeSpec);
 
-/// a game rule under /gamerule <modid>:<name>
 pub struct GameRule
 {
     m_spec: GameRuleSpec,
@@ -289,7 +277,6 @@ impl GameRule
 
 build!(GameRule => GameRuleSpec);
 
-/// an energy kind with its worth in the loader's shared base unit, so machines of other mods convert it
 pub struct Energy
 {
     m_spec: EnergySpec,
@@ -306,7 +293,6 @@ impl Energy
 
 build!(Energy => EnergySpec);
 
-/// a damage type for Entity::damageAs, its behaviour comes from damage type tags
 pub struct DamageType
 {
     m_spec: DamageTypeSpec,
@@ -317,7 +303,6 @@ impl DamageType
 {
     pub fn new() -> Self { DamageType { m_spec: DamageTypeSpec::default(), m_problem: None } }
 
-    /// a lang key mods may show for hits of this type
     pub fn message(mut self, key: &str) -> Self
     {
         self.m_spec.message = key.to_owned();
@@ -332,7 +317,6 @@ impl Default for DamageType
 
 build!(DamageType => DamageTypeSpec);
 
-/// a block property such as powered or facing, its first value is the default
 pub struct Property
 {
     pub(crate) m_spec: PropertySpec,
@@ -352,7 +336,6 @@ impl Property
         }
     }
 
-    /// whole numbers from low to high, as crop age
     pub fn range(name: &str, low: i32, high: i32) -> Self
     {
         let values: Vec<String> = (low..=high).map(|value| value.to_string()).collect();
@@ -360,7 +343,6 @@ impl Property
     }
 }
 
-/// what a block looks like in the states that match every pair
 pub struct Variant
 {
     pub(crate) m_spec: StateVariantSpec,
@@ -388,7 +370,7 @@ impl Variant
     }
 }
 
-/// one fluid at a time, up to a capacity in thousandths of a bucket
+/// capacity in thousandths of a bucket
 pub struct Tank
 {
     pub(crate) m_spec: TankSpec,
@@ -398,21 +380,20 @@ impl Tank
 {
     pub fn new(capacity: i32) -> Self { Tank { m_spec: TankSpec { capacity, ..TankSpec::default() } } }
 
-    /// the fluids the tank takes by name, any fluid when not called
     pub fn accepts(mut self, fluids: &[&str]) -> Self
     {
         self.m_spec.accepts = fluids.iter().map(|fluid| (*fluid).to_owned()).collect();
         self
     }
 
-    /// one bit per block face in face order, set where fluid may come in; every face when not called
+    /// one bit per face
     pub fn inputFaces(mut self, faces: u8) -> Self
     {
         self.m_spec.input_faces = faces;
         self
     }
 
-    /// one bit per block face in face order, set where fluid may go out; every face when not called
+    /// one bit per face
     pub fn outputFaces(mut self, faces: u8) -> Self
     {
         self.m_spec.output_faces = faces;
@@ -420,7 +401,6 @@ impl Tank
     }
 }
 
-/// how much of one energy kind a tile holds and how fast it moves in and out
 pub struct EnergyBuffer
 {
     pub(crate) m_spec: EnergyBufferSpec,
@@ -428,34 +408,31 @@ pub struct EnergyBuffer
 
 impl EnergyBuffer
 {
-    /// the kind is one this or another mod registered, a bare name is taken in this mod's namespace
     pub fn new(kind: &str, capacity: i64) -> Self
     {
         EnergyBuffer { m_spec: EnergyBufferSpec { kind: kind.to_owned(), capacity, ..EnergyBufferSpec::default() } }
     }
 
-    /// the most one transfer may put in from outside
     pub fn input(mut self, rate: i64) -> Self
     {
         self.m_spec.input = rate;
         self
     }
 
-    /// the most one transfer may take out from outside
     pub fn output(mut self, rate: i64) -> Self
     {
         self.m_spec.output = rate;
         self
     }
 
-    /// one bit per block face in face order, set where energy may come in; every face when not called
+    /// one bit per face
     pub fn inputFaces(mut self, faces: u8) -> Self
     {
         self.m_spec.input_faces = faces;
         self
     }
 
-    /// one bit per block face in face order, set where energy may go out; every face when not called
+    /// one bit per face
     pub fn outputFaces(mut self, faces: u8) -> Self
     {
         self.m_spec.output_faces = faces;
@@ -463,7 +440,6 @@ impl EnergyBuffer
     }
 }
 
-/// a tile entity declared with its block: inventory, ticking, client sync, behavior and model
 pub struct Tile
 {
     pub(crate) m_spec: TileEntitySpec,
@@ -484,7 +460,6 @@ impl Tile
         }
     }
 
-    /// a tile with no code of its own, only slots or synced data
     pub fn plain() -> Self
     {
         Tile { m_spec: TileEntitySpec::default(), m_behavior: None, m_model: None, m_screenSynced: false }
@@ -508,8 +483,7 @@ impl Tile
         self
     }
 
-    /// needs api 2.4, synced but each change goes only to players with the tile's screen open, the way per tick gauges
-    /// should travel; keep what the world draws in block states or a synced attachment, which reach everyone near
+    /// needs api 2.4 and only reaches open screens
     pub fn screenSynced(mut self) -> Self
     {
         self.m_spec.sync = true;
@@ -523,23 +497,18 @@ impl Tile
         self
     }
 
-    /// a fluid tank the loader keeps for the tile: it is saved, sent to clients and open to other mods' pipes with no
-    /// code here; read and change it with World::tankLevel, fillFluid, drainFluid and setTank
     pub fn tank(mut self, tank: Tank) -> Self
     {
         self.m_spec.tank = Some(tank.m_spec);
         self
     }
 
-    /// an energy buffer the loader keeps for the tile: it is saved, sent to clients and open to other mods' machines
-    /// with no code here; read and change it with World::energyLevel, takeEnergy, sendEnergy and setEnergy
     pub fn energy(mut self, buffer: EnergyBuffer) -> Self
     {
         self.m_spec.energy = Some(buffer.m_spec);
         self
     }
 
-    // the spec the loader takes, the behavior handed to the dispatcher once
     pub(crate) fn spec(&self) -> TileEntitySpec
     {
         let behavior: Option<Behavior<TileMethod>> = self.m_behavior.as_ref().map(|behavior| {

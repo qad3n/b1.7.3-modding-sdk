@@ -50,23 +50,21 @@ pub enum MetaRequest
         modid: String,
     },
 
-    /// typed options shown in the mod menu, defining a known key again replaces it
     DefineConfigOptions
     {
         #[serde(with = "crate::wire::named")]
         options: Vec<ConfigOption>,
     },
 
-    /// checked against the option kind and saved, the mod gets no ConfigChanged for its own change
+    /// sends no ConfigChanged to the caller
     SetConfigValue
     {
         key: String,
         value: String,
     },
 
-    /// api 1.4: the display name of a loaded mod, Minecraft for the vanilla namespace and empty for an unknown id
     ModName
     {
         modid: String,
-    }, // api 1.7: wears the held stack down as using it would, a stack worn past its last use breaks
+    },
 }

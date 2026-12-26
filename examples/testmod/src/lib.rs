@@ -8,8 +8,6 @@ const CHARGE: &str = "charge";
 const PING: &str = "ping";
 const MACHINE_SCREEN: &str = "machine";
 const PULSE: &str = "testmod:pulse";
-// how many sparks /testmod give hands out, change it with /gamerule testmod:give_sparks
-// how many sparks were used in a chunk, saved with it
 static SPARKS: Attachment<u32> = Attachment::new("sparks").saved();
 const SPARK_RULE: &str = "give_sparks";
 const HUD_OPTION: &str = "hud.visible";
@@ -31,7 +29,6 @@ thread_local! {
     static CHUNKS_POPULATED: Cell<u32> = const { Cell::new(0) };
 }
 
-// one upgrade kind of the testmod:upgrades registry
 #[derive(Serialize, Deserialize)]
 struct Upgrade
 {
@@ -70,7 +67,6 @@ struct Visits
     count: u32,
 }
 
-// right click raises the meta, which is the light level the block sends to nearby clients
 struct ChargedOre;
 
 #[block_behavior]
@@ -176,11 +172,10 @@ impl ItemBehavior for Spark
         {
             world.particle("flame", info.pos, [0.0, 0.1, 0.0]);
             world.playSound(info.pos, "random.fizz", 1.0, 1.0);
-            // per stack data: a component, so used sparks no longer stack with fresh ones
+            // components keep used sparks from stacking
             let held: StackRef = StackRef::Held { player: player.id };
             let uses: u32 = stackComponent::<u32>(held, "testmod:uses") + 1;
             let _ = setStackComponent(held, "testmod:uses", &uses);
-            // per chunk data: an attachment only this mod reads and writes
             let (chunkX, chunkZ): (i32, i32) = ((info.pos[0] as i32) >> 4, (info.pos[2] as i32) >> 4);
             let sparks: u32 = SPARKS.getOr(ChunkAt(world, chunkX, chunkZ)) + 1;
             let _ = SPARKS.set(ChunkAt(world, chunkX, chunkZ), &sparks);
@@ -197,7 +192,7 @@ impl ItemBehavior for Spark
     }
 }
 
-// 4 facings times 6 power levels is 24 named states, more than one block id holds, so the loader spans two ids
+// 24 named states span two block ids
 struct Dial;
 
 const DIAL_POWER: [&str; 6] = ["0", "1", "2", "3", "4", "5"];
@@ -255,7 +250,7 @@ impl EntityBehavior for Glider
 
     fn onHurt(&self, _entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        // fall damage has no source and gliders never take it
+        // fall damage has no source
         source.map(|_| amount)
     }
 
@@ -290,7 +285,6 @@ impl Screen for MachineScreen
     }
 }
 
-// the energy mod provides a storage service and a block lookup, this mod uses both only when energy is installed
 fn energyReport(world: World, pos: BlockPos) -> String
 {
     if !services::has(energy_api::SERVICE, energy_api::VERSION)
@@ -313,7 +307,6 @@ fn registerContent(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.gameRules().register(SPARK_RULE, GameRule::number(16).range(0, 64))?;
 
-    // a registry other mods and data files add upgrade kinds to, and a data map giving items a heat value
     let upgrades: ModRegistry<Upgrade> = ctx.registries().create("upgrades", true)?;
     upgrades.register("speed", &Upgrade { multiplier: 2.0 })?;
     let heat: DataMap<i32> = ctx.registries().dataMap("heat", RegistryKind::Item, true)?;
@@ -366,7 +359,6 @@ fn registerContent(ctx: &mut RegisterCtx) -> Result<()>
             .behavior(Dial),
     )?;
 
-    // a vanilla block changed through the modify phase, other mods changing the same field are reported
     ctx.blocks().modify(BlockModifySpec {
         target: Identifier::minecraft("glowstone"),
         hardness: Some(0.6),
@@ -567,7 +559,7 @@ fn registerEvents(ctx: &mut RegisterCtx) -> Result<()>
     })?;
 
     ctx.events().on::<TickPost>(Priority::Normal, |_| {
-        // the tick event also fires on a client that mirrors a server, where world data is not this side's to write
+        // also fires on multiplayer clients
         if !World::OVERWORLD.isAuthority()
         {
             return;
@@ -606,7 +598,7 @@ fn registerInterface(ctx: &mut RegisterCtx) -> Result<()>
     })?;
 
     ctx.channels().register::<Ping>(PING, Direction::ToServer, |message, player| {
-        // serverbound input is validated before use
+        // serverbound input is untrusted
         if message.note.len() <= 32
         {
             player.chat(&format!("server got {}", message.note));

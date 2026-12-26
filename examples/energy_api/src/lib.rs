@@ -1,4 +1,3 @@
-// the api crate convention: a provider mod publishes its names and message types as <modid>_api, consumers depend on it
 use serde::{Deserialize, Serialize};
 
 pub const SERVICE: &str = "energy:network";

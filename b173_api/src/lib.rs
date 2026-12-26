@@ -115,14 +115,11 @@ impl From<WireError> for Error
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-// item info by item and damage, each with the epoch it was read in
 type InfoCache = HashMap<(i32, i32), (u32, Option<ItemInfo>)>;
 
 thread_local! {
     static MOD_ID: RefCell<String> = const { RefCell::new(String::new()) };
-    // numeric ids change when a world or server remaps, the epoch invalidates cached lookups
     static EPOCH: Cell<u32> = const { Cell::new(0) };
-    // nested so a hit borrows the identifier instead of cloning it into a key
     static RESOLVED: RefCell<HashMap<RegistryKind, HashMap<Identifier, (u32, i32)>>> = RefCell::new(HashMap::new());
     static INFOS: RefCell<InfoCache> = RefCell::new(HashMap::new());
 }
@@ -150,7 +147,6 @@ pub fn resolve(registry: RegistryKind, id: &Identifier) -> Result<i32>
     Ok(numeric)
 }
 
-/// needs api 1.7, how many uses the item has before it breaks, zero when it does not wear
 pub fn maxDamage(item: &ItemRef) -> i32
 {
     let Ok(numeric) = item.id()
@@ -162,7 +158,6 @@ pub fn maxDamage(item: &ItemRef) -> i32
     expectInt(rt::call(RegistryRequest::MaxDamage { item: numeric })).unwrap_or(0)
 }
 
-/// an item named by identifier, resolved to its numeric id when it crosses into the game
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum ItemRef
 {
@@ -233,9 +228,7 @@ impl From<&ItemRef> for ItemRef
     fn from(item: &ItemRef) -> ItemRef { item.clone() }
 }
 
-/// a biome source's answer for one chunk, one index into the source's biome list per column with x fastest; grass
-/// and leaves take the vanilla colorizer's colour from the biome's temperature and rainfall. The list has no length
-/// limit, an index past 255 needs a loader of api 2.9
+/// biome list index per column with x fastest
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ChunkBiomes
 {
@@ -244,13 +237,12 @@ pub struct ChunkBiomes
 
 impl ChunkBiomes
 {
-    /// from indices of any integer width, as a layer stack of bytes gives them
     pub fn of<T: Into<u32>>(indices: impl IntoIterator<Item = T>) -> ChunkBiomes
     {
         ChunkBiomes { biomes: indices.into_iter().map(Into::into).collect() }
     }
 
-    // the reply every loader reads while each index fits a byte, the wide one otherwise
+    // wide reply when an index exceeds a byte
     pub(crate) fn reply(self) -> mod_protocol::abi::GuestReply
     {
         let narrow: Option<Vec<u8>> = self.biomes.iter().map(|index| u8::try_from(*index).ok()).collect();
@@ -292,14 +284,12 @@ impl ItemStack
 
     pub fn toRaw(&self) -> Result<StackData> { self.raw() }
 
-    /// needs api 2.5, the item, count and damage of a whole stack, without its components
+    /// needs api 2.5 and drops the components
     pub fn ofWhole(whole: &WholeStack) -> ItemStack
     {
         ItemStack { item: ItemRef::Named(whole.item.clone()), count: whole.count, damage: whole.damage }
     }
 
-    /// needs api 1.33, the item's stack size, durability, subtypes and block shape
-    /// from api 1.47 cached per content epoch by item and damage
     pub fn info(&self) -> Option<ItemInfo>
     {
         let stack: StackData = self.raw().ok()?;

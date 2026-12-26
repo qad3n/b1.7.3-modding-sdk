@@ -36,7 +36,7 @@ impl Events
         }))
     }
 
-    /// a custom event another mod defined, the defining mod must load first
+    /// the defining mod must load first
     pub fn onCustom(&self, event: &str, priority: Priority, handler: impl Fn(&mut Event) + 'static) -> Result<()>
     {
         let handle: u32 = dispatch::addEvent(Rc::new(handler));
@@ -94,7 +94,7 @@ pub struct Keybinds;
 
 impl Keybinds
 {
-    /// key is an LWJGL key code, the handler runs on press and release
+    /// LWJGL key code for press and release
     pub fn register(&self, name: &str, key: i32, handler: impl Fn(bool) + 'static) -> Result<()>
     {
         let handle: u32 = dispatch::addKey(Rc::new(handler));
@@ -106,7 +106,6 @@ pub struct Channels;
 
 impl Channels
 {
-    /// typed payloads with any serde type, handlers run on the main thread and must validate serverbound input
     pub fn register<T: DeserializeOwned + 'static>(
         &self,
         name: &str,

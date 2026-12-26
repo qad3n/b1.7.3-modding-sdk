@@ -12,7 +12,7 @@ pub mod limits
     pub const COMPRESS_THRESHOLD: usize = 512;
 }
 
-/// the top bit of the channel varint marks a deflated body
+/// marks a deflated body
 pub const COMPRESSED_FLAG: u32 = 1 << 31;
 pub const CONTROL_CHANNEL: u32 = 0;
 
@@ -53,7 +53,7 @@ pub fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
     postcard::from_bytes(bytes).map_err(|error| WireError::Codec(error.to_string()))
 }
 
-/// the named form keeps field names, so a type sent this way may gain defaulted fields and still read old bytes
+/// keeps field names for later fields
 pub fn encodeNamed<T: Serialize>(value: &T) -> Vec<u8>
 {
     rmp_serde::to_vec_named(value).expect("every protocol type has a messagepack form")
@@ -64,10 +64,9 @@ pub fn decodeNamed<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
     rmp_serde::from_slice(bytes).map_err(|error| WireError::Codec(error.to_string()))
 }
 
-/// first byte of data a mod stores in the host since abi 4, the named form follows it
+/// abi 4 marker before the named form
 pub const STORED_MARK: u8 = 0xB4;
 
-/// what a mod keeps on a tile, an entity, a player, a stack or a world, written so its struct can change shape later
 pub fn encodeStored<T: Serialize>(value: &T) -> Vec<u8>
 {
     let mut bytes: Vec<u8> = vec![STORED_MARK];
@@ -75,7 +74,7 @@ pub fn encodeStored<T: Serialize>(value: &T) -> Vec<u8>
     bytes
 }
 
-/// data without the mark was stored before abi 4 in the positional form and is read that way
+/// unmarked data uses the old positional form
 pub fn decodeStored<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
 {
     match bytes.split_first()
@@ -85,7 +84,6 @@ pub fn decodeStored<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
     }
 }
 
-/// for `#[serde(with = "crate::wire::named")]`: a field carried as named bytes inside a positional message
 pub mod named
 {
     use serde::de::{DeserializeOwned, Error as _};
@@ -155,7 +153,6 @@ pub struct Frame
     pub m_data: Vec<u8>,
 }
 
-/// bodies over the threshold are deflated and flagged in the channel's top bit
 #[cfg(feature = "framing")]
 pub fn compress(channel: u32, data: &[u8]) -> (u32, Vec<u8>)
 {
@@ -170,7 +167,7 @@ pub fn compress(channel: u32, data: &[u8]) -> (u32, Vec<u8>)
     (channel | COMPRESSED_FLAG, encoder.finish().expect("finishing into a vec cannot fail"))
 }
 
-/// limit bounds both the wire body and the inflated body
+/// limits both wire and inflated size
 #[cfg(feature = "framing")]
 pub fn decompress(channel: u32, body: &[u8], limit: usize) -> Result<Frame, WireError>
 {

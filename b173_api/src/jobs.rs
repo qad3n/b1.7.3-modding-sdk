@@ -13,7 +13,6 @@ use std::rc::Rc;
 
 const ANY_DAMAGE: i32 = -1;
 
-/// needs api 1.40, a job for a machine of any mod, built up and sent with build
 pub struct JobBuilder
 {
     m_machine: Result<Identifier>,
@@ -52,7 +51,6 @@ impl JobBuilder
         }
     }
 
-    /// count of an item the job uses up, any damage
     pub fn input(mut self, item: impl IntoName, count: i32) -> Self
     {
         let item: Option<Identifier> = self.named(item);
@@ -60,7 +58,6 @@ impl JobBuilder
         self
     }
 
-    /// count of any item of a tag the job uses up
     pub fn inputTag(mut self, tag: &str, count: i32) -> Self
     {
         let tag: Option<Identifier> = self.named(tag.trim_start_matches('#'));
@@ -68,7 +65,6 @@ impl JobBuilder
         self
     }
 
-    /// needs api 1.44, count of any item the job uses up except members of the except tag
     pub fn inputAny(mut self, count: i32, except: Option<&str>) -> Self
     {
         let except: Option<Identifier> = except.and_then(|tag| self.named(tag.trim_start_matches('#')));
@@ -77,7 +73,6 @@ impl JobBuilder
         self
     }
 
-    /// an item the job needs but leaves in place, taking wear damage each job
     pub fn keep(mut self, item: impl IntoName, wear: i32) -> Self
     {
         let item: Option<Identifier> = self.named(item);
@@ -85,7 +80,7 @@ impl JobBuilder
         self
     }
 
-    /// only stacks of this damage fill the input added last
+    /// limits the last input to this damage
     pub fn damage(mut self, damage: i32) -> Self
     {
         if let Some(last) = self.m_spec.inputs.last_mut()
@@ -97,7 +92,6 @@ impl JobBuilder
 
     pub fn output(self, item: impl IntoName, count: i32) -> Self { self.chance(item, count, 1.0) }
 
-    /// an output given with a chance from 0 to 1
     pub fn chance(mut self, item: impl IntoName, count: i32, chance: f32) -> Self
     {
         let item: Option<Identifier> = self.named(item);
@@ -105,7 +99,6 @@ impl JobBuilder
         self
     }
 
-    /// hands back the stack that filled an input, its damage set when given, so a repair returns the same item
     pub fn returns(mut self, input: u32, damage: Option<i32>) -> Self
     {
         self.m_spec.outputs.push(JobOutputSpec {
@@ -119,8 +112,7 @@ impl JobBuilder
         self
     }
 
-    /// the job runs as long as the machine fuel value of the stack filling its first input, furnace burn time when
-    /// the machine has no entry of its own, and the duration given to job is ignored
+    /// fuel value replaces the job duration
     pub fn timedByFuel(mut self) -> Self
     {
         self.m_spec.duration_from_fuel = true;
@@ -134,7 +126,6 @@ impl JobBuilder
         self
     }
 
-    /// millibuckets of any fluid of a fluid tag, such as c:oil
     pub fn fluidInputTag(mut self, tag: &str, amount: i32) -> Self
     {
         let tag: Option<Identifier> = self.named(tag.trim_start_matches('#'));
@@ -154,21 +145,18 @@ impl JobBuilder
         Some(JobEnergySpec { kind: self.named(kind)?, amount, per_tick: perTick })
     }
 
-    /// energy of a kind the job draws, each tick or in total
     pub fn energyIn(mut self, kind: impl IntoName, amount: i64, perTick: bool) -> Self
     {
         self.m_spec.energy_in = self.power(kind, amount, perTick);
         self
     }
 
-    /// energy of a kind the job gives, as an engine or generator does
     pub fn energyOut(mut self, kind: impl IntoName, amount: i64, perTick: bool) -> Self
     {
         self.m_spec.energy_out = self.power(kind, amount, perTick);
         self
     }
 
-    /// a line recipe viewers show under the job
     pub fn note(mut self, text: &str) -> Self
     {
         self.m_spec.notes.push(text.to_owned());
@@ -193,7 +181,6 @@ pub(crate) fn addFuel(machine: &str, item: Option<Identifier>, tag: Option<Ident
     expectUnit(call(ContentRequest::AddMachineFuel { machine: ownIdentifier(machine)?, fuel }))
 }
 
-// the host's answers held per epoch, since they carry numeric ids, so machines asking every tick stay cheap
 struct JobEntry
 {
     m_machine: String,
@@ -218,7 +205,6 @@ struct Caches
     m_fuels: HashMap<u64, FuelEntry>,
 }
 
-// a full cache starts over, counts in the keys make many entries as stacks shrink
 const CACHE_LIMIT: usize = 4096;
 
 thread_local! {
@@ -244,7 +230,7 @@ fn raws(inputs: &[Option<ItemStack>]) -> Vec<Option<StackData>>
     inputs.iter().map(|stack| stack.as_ref().and_then(|stack| stack.raw().ok())).collect()
 }
 
-// hashed without allocating, the entry still compares the whole question since keys may collide
+// hashes without allocating and keys may collide
 fn jobKey(machine: &str, inputs: &[Option<ItemStack>], fluids: &[FluidStack]) -> u64
 {
     let mut hasher: DefaultHasher = DefaultHasher::new();
@@ -277,9 +263,6 @@ impl JobEntry
     }
 }
 
-/// needs api 1.40, the first job of a machine the stacks and fluids can run, each job input taking the first stack in
-/// order an earlier input left free; the match's slots say which stack each input took. Cached until the next remap,
-/// so a machine may ask every tick
 pub fn findJob(machine: &str, inputs: &[Option<ItemStack>], fluids: &[FluidStack]) -> Option<Rc<JobMatch>>
 {
     let key: u64 = jobKey(machine, inputs, fluids);
@@ -312,7 +295,6 @@ pub fn findJob(machine: &str, inputs: &[Option<ItemStack>], fluids: &[FluidStack
     job
 }
 
-/// needs api 1.40, findJob as an owned match
 pub fn matchJob(machine: &str, inputs: &[Option<ItemStack>], fluids: &[FluidStack]) -> Option<JobMatch>
 {
     findJob(machine, inputs, fluids).map(|job| (*job).clone())
@@ -325,8 +307,6 @@ fn fuelKey(machine: &str, stack: &StackData, furnace: bool) -> u64
     hasher.finish()
 }
 
-/// needs api 1.40, a stack's fuel value for a machine in the unit the machine defines, from its own entries, or
-/// with furnace the furnace burn time when it has none, 0 when it is no fuel there; cached until the next remap
 pub fn machineFuel(machine: &str, stack: &ItemStack, furnace: bool) -> i32
 {
     let Ok(raw) = stack.raw()

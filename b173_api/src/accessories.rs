@@ -5,12 +5,10 @@ use mod_protocol::Identifier;
 use mod_protocol::abi::{ContentRequest, EntityRequest, HostReply, PlayerRequest, StackData, WholeStack, Worn};
 use mod_protocol::spec::AccessorySlotSpec;
 
-/// needs api 1.40, accessory slots players wear one item in, shown in mod panels beside the vanilla inventory
 pub struct Accessories;
 
 impl Accessories
 {
-    /// a slot named <modid>:<name> taking items of tag, icon the sprite an empty slot shows
     pub fn register(&self, name: &str, tag: &str, icon: Option<&str>) -> Result<crate::refs::SlotRef>
     {
         let spec: AccessorySlotSpec =
@@ -19,7 +17,6 @@ impl Accessories
     }
 }
 
-/// an accessory slot and what is worn in it
 #[derive(Clone, PartialEq, Debug)]
 pub struct WornStack
 {
@@ -30,7 +27,6 @@ pub struct WornStack
 
 impl Entity
 {
-    /// needs api 1.40, every accessory slot in registration order with what this entity wears there, on clients too
     pub fn accessories(self) -> Vec<WornStack>
     {
         let worn: Vec<Worn> = match call(EntityRequest::Accessories { world: self.world.dimension, entity: self.id })
@@ -44,7 +40,6 @@ impl Entity
             .collect()
     }
 
-    /// needs api 1.40, puts one item the slot's tag takes in an accessory slot, or empties it, authority only
     pub fn setAccessory(self, slot: impl IntoName, stack: Option<ItemStack>) -> Result<()>
     {
         let stack: Option<StackData> = stack.map(|stack| stack.raw()).transpose()?;
@@ -53,7 +48,7 @@ impl Entity
         expectUnit(crate::rt::call(call))
     }
 
-    /// needs api 2.6, what this entity wears in an accessory slot with its components, on clients too
+    /// needs api 2.6
     pub fn accessoryWhole(self, slot: impl IntoName) -> Result<Option<WholeStack>>
     {
         let call: EntityRequest =
@@ -61,7 +56,7 @@ impl Entity
         crate::reply::expectWhole(crate::rt::call(call))
     }
 
-    /// needs api 2.6, setAccessory with a whole stack, its components kept, authority only
+    /// needs api 2.6
     pub fn setAccessoryWhole(self, slot: impl IntoName, whole: Option<WholeStack>) -> Result<()>
     {
         let slot: Identifier = slot.intoName()?;
@@ -73,8 +68,7 @@ impl Entity
 
 impl Player
 {
-    /// needs api 1.40, a click on an accessory slot: the cursor stack and the slot trade places when the slot takes the
-    /// cursor stack, authority only, false when it does not
+    /// false when the slot refuses the cursor stack
     pub fn swapAccessory(self, slot: impl IntoName) -> bool
     {
         let Ok(slot) = slot.intoName()

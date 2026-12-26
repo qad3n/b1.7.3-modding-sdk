@@ -18,27 +18,23 @@ pub struct Player
     pub id: i32,
 }
 
-/// the name a stack shows in its own language, vanilla items included
 pub fn displayName(stack: &ItemStack) -> String
 {
     stack.raw().and_then(|stack| expectText(call(RegistryRequest::DisplayName { stack }))).unwrap_or_default()
 }
 
-/// the time of every loaded world
 pub fn setWorldTime(time: i64) { fire(WorldRequest::SetWorldTime { time }); }
 
 impl Player
 {
     pub fn isOp(self) -> bool { expectBool(call(PlayerRequest::IsOp { player: self.id })).unwrap_or(false) }
 
-    /// a slot of the container screen the player has open, by container slot number
     pub fn openSlot(self, slot: i32) -> Option<ItemStack>
     {
         expectStack(call(InventoryRequest::OpenSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
     }
 
-    /// needs api 2.11, the side of the square crafting grid in the window it has open, 0 when that window has none;
-    /// its slots are StackRef::Grid
+    /// needs api 2.11 and 0 means no grid
     pub fn grid(self) -> i32
     {
         match call(InventoryRequest::OpenGrid { player: self.id })
@@ -48,7 +44,7 @@ impl Player
         }
     }
 
-    /// needs api 2.11, a slot of that grid in row order, as its client sees it
+    /// needs api 2.11
     pub fn gridSlot(self, slot: i32) -> Option<ItemStack>
     {
         expectStack(call(InventoryRequest::GridSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
@@ -64,23 +60,20 @@ impl Player
         expectUnit(call(PlayerRequest::Give { player: self.id, stack: stack.raw()? }))
     }
 
-    /// needs api 2.5, give keeping the components, what does not fit drops at the player's feet
+    /// needs api 2.5 and drops what stays over
     pub fn giveWhole(self, whole: WholeStack) -> Result<()>
     {
         expectUnit(call(InventoryRequest::GiveWhole { player: self.id, whole }))
     }
 
-    /// needs api 1.20, holds its current item in use for ticks, the item's onUsingTick, onStoppedUsing and onUseFinish
-    /// follow; 0 lets go without telling the item
+    /// 0 lets go silently
     pub fn setItemInUse(self, ticks: i32) -> Result<()>
     {
         expectUnit(call(PlayerRequest::SetItemInUse { player: self.id, ticks }))
     }
 
-    /// needs api 1.20, lets go of the item in use as releasing the use key does
     pub fn stopUsingItem(self) -> Result<()> { expectUnit(call(PlayerRequest::StopUsingItem { player: self.id })) }
 
-    /// needs api 1.20, ticks left on the item in use, 0 when nothing is in use
     pub fn itemInUse(self) -> i32
     {
         self.info().map_or(0, |info| {
@@ -88,7 +81,6 @@ impl Player
         })
     }
 
-    /// needs api 1.14, how fast it digs a block with what it holds, as EntityPlayer.getCurrentPlayerStrVsBlock
     pub fn digSpeed(self, block: impl Into<crate::BlockRef>) -> f32
     {
         let Ok(block) = block.into().id()
@@ -100,7 +92,7 @@ impl Player
         expectFloat(call(PlayerRequest::DigSpeed { player: self.id, block })).unwrap_or(1.0)
     }
 
-    /// needs api 2.2, how fast what it holds breaks a block, not slowed by water or by being off the ground
+    /// needs api 2.2 and ignores water and air
     pub fn toolSpeed(self, block: impl Into<crate::BlockRef>) -> f32
     {
         let Ok(block) = block.into().id()
@@ -112,8 +104,7 @@ impl Player
         expectFloat(call(PlayerRequest::ToolSpeed { player: self.id, block })).unwrap_or(1.0)
     }
 
-    /// needs api 2.2, what it holds breaks the block faster than a bare hand, as ItemTool's list does, a sword counts
-    /// on every block as it does in beta
+    /// needs api 2.2 and always counts swords
     pub fn toolEffective(self, block: impl Into<crate::BlockRef>) -> bool { self.toolSpeed(block) > 1.0 }
 
     pub fn held(self) -> Option<ItemStack>
@@ -127,14 +118,12 @@ impl Player
         expectUnit(call(PlayerRequest::SetHeldStack { player: self.id, stack }))
     }
 
-    /// needs api 1.25, true when newly earned; as in beta the parent comes first
     pub fn unlockAchievement(self, achievement: impl IntoName) -> Result<bool>
     {
         let achievement: Identifier = achievement.vanillaName()?;
         expectBool(call(PlayerRequest::UnlockAchievement { player: self.id, achievement }))
     }
 
-    /// needs api 1.25
     pub fn hasAchievement(self, achievement: impl IntoName) -> bool
     {
         let Ok(achievement) = achievement.vanillaName()
@@ -146,19 +135,16 @@ impl Player
         expectBool(call(PlayerRequest::HasAchievement { player: self.id, achievement })).unwrap_or(false)
     }
 
-    /// needs api 1.25, stats are named such as <modid>:bosses_killed or mined/<block id>, or a StatRef from api 1.56
     pub fn addStat(self, stat: impl std::fmt::Display, amount: i32) -> Result<()>
     {
         expectUnit(call(PlayerRequest::AddStat { player: self.id, stat: stat.to_string(), amount }))
     }
 
-    /// needs api 1.25
     pub fn stat(self, stat: impl std::fmt::Display) -> i32
     {
         expectInt(call(PlayerRequest::StatValue { player: self.id, stat: stat.to_string() })).unwrap_or(0)
     }
 
-    /// needs api 1.7, wears the held tool as a use would and breaks it past its last use
     pub fn damageHeld(self, amount: i32) -> Result<()>
     {
         expectUnit(call(PlayerRequest::DamageHeld { player: self.id, amount }))
@@ -228,7 +214,6 @@ impl Player
     }
 }
 
-/// every player in every loaded dimension
 pub fn allPlayers() -> Vec<Player>
 {
     expectEntities(call(PlayerRequest::Players { world: None }))

@@ -11,9 +11,7 @@ pub enum RegistryKind
     Recipe,
     Biome,
     Dimension,
-    /// api 1.40, fluid tags only
     Fluid,
-    /// api 1.48: named registries without numeric ids, listed by RegistryList and tagged under tags/<singular>
     Effect,
     Attribute,
     Particle,
@@ -28,11 +26,9 @@ pub enum RegistryKind
     DamageType,
     Achievement,
     Component,
-    /// api 1.56
     Stat,
 }
 
-/// a registry kind with its data and tag folder name and the singular form paths and logs also accept
 pub struct KindRow
 {
     pub kind: RegistryKind,
@@ -78,7 +74,6 @@ impl RegistryKind
         Self::ROWS.iter().find(|row| row.kind == self).map_or("unknown", |row| row.singular)
     }
 
-    /// kinds whose entries carry numeric ids in saves and on the wire
     pub fn numbered(self) -> bool
     {
         matches!(
@@ -94,7 +89,6 @@ impl RegistryKind
     }
 }
 
-/// api 1.49: the registry a data map attaches values to
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum MapTarget
 {

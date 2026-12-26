@@ -13,7 +13,6 @@ fn write(path: &Path, text: &str) -> Result<()>
     Ok(())
 }
 
-// the sdk dependency comes from B173_SDK when set, a path to the sdk/b173_api folder
 fn sdkDependency() -> String
 {
     match std::env::var("B173_SDK")

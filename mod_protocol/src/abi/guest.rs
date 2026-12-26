@@ -114,53 +114,46 @@ pub enum BlockCall
         ctx: BlockCtx
     },
 
-    /// api 1.12: the sprite slot of one face of a block where it stands, -1 keeps its metadata texture
+    /// -1 keeps the metadata texture
     FaceTexture
     {
         ctx: BlockCtx, face: i32
     },
 
-    /// api 1.13: how much of the block one tick of a player's digging breaks, as Forge's
-    /// getPlayerRelativeBlockHardness, a negative Float keeps beta's blockStrength
+    /// negative keeps beta strength
     Strength
     {
         ctx: BlockCtx, player: i32
     },
 
-    /// api 1.13: a sprite drawn over one face of the block after it, answered with Overlay
     Overlay
     {
         ctx: BlockCtx, face: i32
     },
 
-    /// api 1.14: quarter turns of each face's sprite where the block stands, as RenderBlocks' uvRotate fields, answered
-    /// with Bytes of six values by face index, anything else keeps every face unturned
+    /// answers six Bytes by face
     FaceRotation
     {
         ctx: BlockCtx
     },
 
-    /// api 1.33: which faces a connecting block joins where it stands, a bit per face index, answered with Int; the
-    /// loader keeps the answer for the rest of the tick for its model, collision and selection
     Connections
     {
         ctx: BlockCtx
     },
 
-    /// api 1.33: how bright the block draws where it stands given the light there, as Block.getBlockBrightness,
-    /// answered with Float, a negative one keeps the light
+    /// negative keeps the light
     Brightness
     {
         ctx: BlockCtx, base: f32
     },
 
-    /// api 1.45: the sprite slot of a face for a named state, answered with Int, a negative one keeps the texture
+    /// negative keeps the texture
     StateTexture
     {
         face: i32, state: StateData
     },
 
-    /// api 1.53: an event sent with World::blockEvent reached the block on this side
     BlockEvent
     {
         ctx: BlockCtx, kind: i32, data: i32
@@ -215,59 +208,50 @@ pub enum ItemCall
         stack: StackData, player: i32
     },
 
-    /// api 1.20: Item.getMaxItemUseDuration, answered with Int, 0 for an item that is not held in use
     UseDuration
     {
         stack: StackData
     },
 
-    /// api 1.20: Item.getItemUseAction, answered with Int as a UseAction
     UseAction
     {
         stack: StackData
     },
 
-    /// api 1.20: Item.onUsingTick each tick the player holds it in use, left ticks to go
     UsingTick
     {
         world: i32, player: i32, stack: StackData, left: i32
     },
 
-    /// api 1.20: Item.onPlayerStoppedUsing when the player lets go early, answered with Use
     StoppedUsing
     {
         world: i32, player: i32, stack: StackData, left: i32
     },
 
-    /// api 1.20: Item.onEaten when the use runs its full duration, answered with Use
     UseFinish
     {
         world: i32, player: i32, stack: StackData
     },
 
-    /// api 1.23: the item sheet slot to draw while the stack is held in use for used ticks, as Item.getIcon with the
-    /// using item, answered with Int and -1 for its usual icon
+    /// -1 keeps the icon
     UseIcon
     {
         stack: StackData, used: i32
     },
 
-    /// api 1.33: the name one stack shows, as Item.getItemNameIS with its own localization, answered with Lines of
-    /// one name or Unit to keep the item's name
+    /// answers Unit to keep the item name
     Name
     {
         stack: StackData
     },
 
-    /// api 2.3: the item sheet slot one stack shows, as Item.getIconIndex, answered with Int or -1 to keep the
-    /// damage icon; StackRef::Hooked reads the stack's components meanwhile
+    /// -1 keeps the icon
     IconStack
     {
         stack: StackData
     },
 }
 
-/// api 1.20: EnumAction, how a player holds an item in use, a bow also narrows the view as it draws
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum UseAction
 {
@@ -312,7 +296,6 @@ pub enum EntityCall
         entity: EntityInfo
     },
 
-    /// client only, once per frame per visible entity, the reply is a Pose
     Pose
     {
         input: PoseInput
@@ -323,31 +306,26 @@ pub enum EntityCall
         entity: EntityInfo
     },
 
-    /// api 1.28: the reply is Bool, false lets the template move the entity
+    /// false leaves the move to the template
     Travel
     {
         entity: EntityInfo, strafe: f32, forward: f32
     },
 }
 
-/// api 1.29: added and removed run where the effect is added and removed, tick on both sides and on a client only for
-/// its own player
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub enum EffectCall
 {
-    /// the effect started or a stronger or longer one replaced it, level 0 is the first level
     Added
     {
         entity: EntityInfo, effect: Identifier, level: i32
     },
 
-    /// every tick after the effect counted down, ticks left before it ends
     Tick
     {
         entity: EntityInfo, effect: Identifier, level: i32, ticks: i32
     },
 
-    /// the effect ran out or was removed
     Removed
     {
         entity: EntityInfo, effect: Identifier
@@ -367,68 +345,51 @@ pub enum TileCall
         ctx: BlockCtx
     },
 
-    /// api 1.20: one frame of a tile entity drawn with the model its type registered, answered with Pose whose ops
-    /// run in block space with the origin at the block's lower corner
     Pose
     {
         ctx: BlockCtx, partial: f32, ticks: i32
     },
 
-    /// api 1.33: a stack offered to the tile from a face by a pipe, machine or World::insertItem, answered with Int,
-    /// the count it leaves over; simulate changes nothing
     InsertItem
     {
         ctx: BlockCtx, face: i32, stack: StackData, simulate: bool
     },
 
-    /// api 1.33: up to max items the tile gives out of a face, answered with Stack
     ExtractItem
     {
         ctx: BlockCtx, face: i32, max: i32, simulate: bool
     },
 
-    /// api 1.33: the energy kind the tile takes from a face and the smallest and largest packet it takes now, answered
-    /// with Demand
     EnergyDemand
     {
         ctx: BlockCtx, face: i32
     },
 
-    /// api 1.33: energy pushed into the tile from a face in the kind its demand named, the loader converts other kinds
-    /// first; answered with Long, the amount it took
     ReceiveEnergy
     {
         ctx: BlockCtx, face: i32, kind: Identifier, amount: i64, simulate: bool
     },
 
-    /// api 1.33: fluid poured into the tile from a face, answered with Int, the amount it took
     FillFluid
     {
         ctx: BlockCtx, face: i32, stack: FluidStack, simulate: bool
     },
 
-    /// api 1.33: up to max of the fluid the tile gives out of a face, answered with Fluid
     DrainFluid
     {
         ctx: BlockCtx, face: i32, max: i32, simulate: bool
     },
 
-    /// api 2.3: a player is about to take count items out of an output slot of the tile, by click or shift click,
-    /// before anything moves; answered with Bool, false leaves the items where they are, asked on the authority only
     TakeOutput
     {
         ctx: BlockCtx, slot: i32, count: i32, player: i32
     },
 
-    /// api 2.6: InsertItem with the whole stack and its components, asked instead of InsertItem from tiles that
-    /// write insertWhole; answered with Int, the count it leaves over
     InsertWhole
     {
         ctx: BlockCtx, face: i32, whole: WholeStack, simulate: bool
     },
 
-    /// api 2.6: ExtractItem handing out a whole stack the tile holds, asked instead of ExtractItem from tiles that
-    /// write extractWhole; answered with Whole
     ExtractWhole
     {
         ctx: BlockCtx, face: i32, max: i32, simulate: bool
@@ -438,16 +399,12 @@ pub enum TileCall
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 pub enum Lifecycle
 {
-    /// carries the mod id so the guest knows its namespace
     Register(String),
     InterMod,
-    /// numeric ids changed after a world load or a server join, cached ids must be resolved again
     Remapped,
-    /// the player changed this option in the mod menu, the file is already saved
     ConfigChanged(String),
 }
 
-/// host to guest
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub enum GuestCall
 {
@@ -559,12 +516,11 @@ pub enum GuestCall
         chunk: ChunkInfo,
     },
 
-    /// fills a fresh chunk of a dimension whose terrain the mod generates, the reply is a Chunk
     Terrain
     {
         handler: Handle,
         chunk: ChunkInfo,
-    }, // api 1.4: the lines a tooltip handler adds for a stack, the reply is Lines
+    },
 
     Tooltip
     {
@@ -572,14 +528,12 @@ pub enum GuestCall
         stack: StackData,
     },
 
-    /// api 1.7: the biome index and grass and leaf colors of every column of a chunk, the reply is Biomes
     BiomeSource
     {
         handler: Handle,
         chunk: ChunkInfo,
     },
 
-    /// api 1.8: one frame of a world render handler, ops in block units from the camera, the reply is Pose with model
     WorldRender
     {
         handler: Handle,
@@ -587,8 +541,6 @@ pub enum GuestCall
         camera: [f64; 3],
     },
 
-    /// api 1.9: the creatures of one kind that may spawn at a spot of a mod dimension, as Forge's getPossibleCreatures;
-    /// the reply is Spawns
     Spawns
     {
         handler: Handle,
@@ -597,7 +549,6 @@ pub enum GuestCall
         pos: BlockPos,
     },
 
-    /// api 1.10: whether a structure kind starts in a chunk of a world with this seed, the reply is Bool
     StructureFinder
     {
         handler: Handle,
@@ -606,44 +557,38 @@ pub enum GuestCall
         chunk_z: i32,
     },
 
-    /// api 1.29
     Effect
     {
         handle: Handle,
         call: EffectCall,
     },
 
-    /// api 1.41: places a custom feature, the reply is Bool, whether it placed anything
     Feature
     {
         handler: Handle,
         call: FeatureCall,
     },
 
-    /// api 1.42: whether a loot condition passes, the reply is Bool
     LootCondition
     {
         handler: Handle,
         context: LootContext,
     },
 
-    /// api 1.42: the count a loot rule gives, the reply is Int
     LootCount
     {
         handler: Handle,
         context: LootContext,
     },
 
-    /// api 1.54: on the server, what a configuration task sends a joining player, the reply is Bytes and empty skips
-    /// the task for that player
+    /// empty Bytes skips the player
     ConfigTask
     {
         handler: Handle,
         player: String,
     },
 
-    /// api 1.54: on the client, what the server's configuration task sent, the reply is Unit to go on or Error to refuse
-    /// the join with a reason
+    /// answers Error to refuse the join
     ConfigTaskData
     {
         handler: Handle,
@@ -669,8 +614,7 @@ pub enum GuestReply
     Event(EventEnvelope),
     Draw(DrawList),
     Error(String),
-    /// every block of a chunk in the index order x << 11 | z << 7 | y, with one metadata nibble per byte, ids are
-    /// varints on the wire so widening them from 16 bits changed no byte an older mod or loader writes
+    /// indexed `x<<11|z<<7|y`
     Chunk
     {
         blocks: Vec<u32>,
@@ -678,39 +622,30 @@ pub enum GuestReply
     },
     Pose(Pose),
     Lines(Vec<String>),
-    /// api 1.7: one entry per column of a chunk, x fastest, an index into the source's biome list; a source that
-    /// names an index past 255 answers BiomesWide instead
+    /// larger indices need BiomesWide
     Biomes
     {
         biomes: Vec<u8>,
     },
 
-    /// api 1.9: the weighted creatures a spawn list handler offers, None keeps the biome's list, empty spawns nothing
+    /// an absent list keeps the biome list
     Spawns
     {
         entries: Option<Vec<SpawnEntry>>,
     },
-    /// api 1.13: the sprite a block draws over one face, None draws nothing there
     Overlay(Option<FaceOverlay>),
-    /// api 1.33
     Long(i64),
-    /// api 1.33
     Demand(Option<EnergyDemand>),
-    /// api 1.33
     Fluid(Option<FluidStack>),
-    /// api 2.6: a whole stack, none for nothing
     Whole(Option<WholeStack>),
-    /// api 2.7: a screen kept a key for itself, so the vanilla keys other than escape do nothing with it
+    /// escape still reaches the screen
     Captured,
-    /// api 2.9: as Biomes with an index of any size, so a source's biome list has no length limit
     BiomesWide
     {
         biomes: Vec<u32>,
     },
 }
 
-/// api 1.42: what a loot condition or count rule knows about one roll, the dying entity and its killer still in the
-/// world, the broken block at pos, tool the killer's held stack, seed for the rule's own random
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct LootContext
 {
@@ -723,8 +658,6 @@ pub struct LootContext
     pub seed: i64,
 }
 
-/// api 1.41: one placement of a custom feature, origin the chunk's corner when chunk is set or the spot it is placed
-/// at, the random seeded from seed
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct FeatureCall
 {

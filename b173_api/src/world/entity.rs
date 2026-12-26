@@ -10,7 +10,6 @@ use mod_protocol::abi::{
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-// the damage type of a hit that names none
 const GENERIC_DAMAGE: &str = "minecraft:generic";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -20,14 +19,12 @@ pub struct Entity
     pub id: i32,
 }
 
-/// names one entity for the life of the save on server and client; store this, never the entity id, which only
-/// names an entity while it is loaded
+/// store this and never the entity id
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct EntityUid(pub u64);
 
 impl EntityUid
 {
-    /// the loaded entity this uid names, in any world, None when it is not loaded or is gone
     pub fn find(self) -> Option<EntityInfo> { expectEntity(call(EntityRequest::ByUid { uid: self.0 })) }
 }
 
@@ -35,7 +32,7 @@ impl Entity
 {
     pub fn info(self) -> Option<EntityInfo> { self.world.entity(self.id) }
 
-    /// api 2.10: given on first ask on the side that owns the entity, None on a client the server has not told yet
+    /// needs api 2.10 and empty until synced
     pub fn uid(self) -> Option<EntityUid>
     {
         match call(EntityRequest::Uid { world: self.world.dimension, id: self.id })
@@ -67,7 +64,7 @@ impl Entity
         }))
     }
 
-    /// needs api 1.28, Entity.moveFlying: adds motion from strafe and forward input along the yaw, scaled by factor
+    /// like Entity.moveFlying
     pub fn accelerate(self, strafe: f32, forward: f32, factor: f32) -> Result<()>
     {
         expectUnit(call(EntityRequest::Accelerate {
@@ -79,13 +76,12 @@ impl Entity
         }))
     }
 
-    /// needs api 1.28, Entity.moveEntity: moves by motion and stops at the blocks it runs into
+    /// like Entity.moveEntity
     pub fn step(self, motion: [f64; 3]) -> Result<()>
     {
         expectUnit(call(EntityRequest::Step { world: self.world.dimension, id: self.id, motion }))
     }
 
-    /// needs api 1.28, swings the legs by how far the entity moved this tick
     pub fn animateWalk(self) -> Result<()>
     {
         expectUnit(call(EntityRequest::AnimateWalk { world: self.world.dimension, id: self.id }))
@@ -96,8 +92,6 @@ impl Entity
         self.damageAs(amount, source, GENERIC_DAMAGE).unwrap_or(false)
     }
 
-    /// needs api 1.18, vanilla attributes are minecraft:max_health, movement_speed, attack_damage, armor,
-    /// knockback_resistance and swim_speed, api 1.27 adds any a mod registers
     pub fn setModifier(
         self,
         attribute: impl IntoName,
@@ -116,7 +110,6 @@ impl Entity
         }))
     }
 
-    /// needs api 1.18
     pub fn removeModifier(self, attribute: impl IntoName, modifier: &str) -> Result<()>
     {
         expectUnit(call(EntityRequest::RemoveModifier {
@@ -127,28 +120,25 @@ impl Entity
         }))
     }
 
-    /// needs api 1.27, the attribute's registered default with this entity's modifiers applied
     pub fn attribute(self, attribute: impl IntoName) -> Result<f64>
     {
         let attribute: Identifier = attribute.vanillaName()?;
         expectDouble(call(EntityRequest::AttributeValue { world: self.world.dimension, id: self.id, attribute }))
     }
 
-    /// needs api 1.22, level 0 is the first level
+    /// level 0 is the first level
     pub fn addEffect(self, effect: impl IntoName, level: i32, ticks: i32) -> Result<()>
     {
         let effect: Identifier = effect.vanillaName()?;
         expectUnit(call(EntityRequest::AddEffect { world: self.world.dimension, id: self.id, effect, level, ticks }))
     }
 
-    /// needs api 1.22
     pub fn removeEffect(self, effect: impl IntoName) -> Result<()>
     {
         let effect: Identifier = effect.vanillaName()?;
         expectUnit(call(EntityRequest::RemoveEffect { world: self.world.dimension, id: self.id, effect }))
     }
 
-    /// needs api 1.22, None when the entity does not have the effect
     pub fn effectLevel(self, effect: impl IntoName) -> Option<i32>
     {
         let effect: Identifier = effect.vanillaName().ok()?;
@@ -157,7 +147,6 @@ impl Entity
             .filter(|level| *level >= 0)
     }
 
-    /// needs api 1.17, kind names a vanilla damage type such as minecraft:fall
     pub fn damageAs(self, amount: i32, source: Option<i32>, kind: impl IntoName) -> Result<bool>
     {
         let kind: Identifier = kind.vanillaName()?;
@@ -172,7 +161,6 @@ impl Entity
 
     pub fn kill(self) { fire(EntityRequest::KillEntity { world: self.world.dimension, id: self.id }); }
 
-    /// needs api 1.8, the stack a dropped item carries, None for any other entity
     pub fn itemStack(self) -> Option<ItemStack>
     {
         expectStack(call(EntityRequest::ItemEntityStack { world: self.world.dimension, id: self.id }))
@@ -181,13 +169,11 @@ impl Entity
             .map(ItemStack::fromRaw)
     }
 
-    /// needs api 1.33, how many slots the entity's own inventory has, as a chest minecart's
     pub fn inventorySize(self) -> i32
     {
         expectInt(call(InventoryRequest::EntityInventorySize { world: self.world.dimension, id: self.id })).unwrap_or(0)
     }
 
-    /// needs api 1.33, one slot of the entity's own inventory
     pub fn slot(self, slot: i32) -> Option<ItemStack>
     {
         expectStack(call(InventoryRequest::EntitySlot { world: self.world.dimension, id: self.id, slot }))
@@ -196,21 +182,19 @@ impl Entity
             .map(ItemStack::fromRaw)
     }
 
-    /// needs api 1.33, changes one slot of the entity's own inventory
     pub fn setSlot(self, slot: i32, stack: Option<&ItemStack>) -> Result<()>
     {
         let stack: Option<mod_protocol::abi::StackData> = stack.map(ItemStack::raw).transpose()?;
         expectUnit(call(InventoryRequest::SetEntitySlot { world: self.world.dimension, id: self.id, slot, stack }))
     }
 
-    /// needs api 1.33, changes the stack a dropped item carries, an empty count removes the entity
+    /// an empty stack removes the entity
     pub fn setItemStack(self, stack: &ItemStack) -> Result<()>
     {
         let stack: mod_protocol::abi::StackData = stack.raw()?;
         expectUnit(call(EntityRequest::SetItemStack { world: self.world.dimension, id: self.id, stack }))
     }
 
-    /// bytes the server mirrors to every client that sees the entity, saved with it, one slot per mod so mods never clash
     pub fn synced<T: DeserializeOwned + Default>(self) -> T
     {
         fetchData(call(StoredRequest::SyncedData { world: self.world.dimension, id: self.id }))
@@ -237,7 +221,6 @@ impl Entity
 
     pub fn flag(self, field: EntityField) -> bool { self.field(field) > 0.0 }
 
-    /// rides vehicle, or leaves the current one with None
     pub fn mount(self, vehicle: Option<i32>) -> Result<()>
     {
         expectUnit(call(EntityRequest::Mount { world: self.world.dimension, id: self.id, vehicle }))

@@ -2,7 +2,6 @@ use crate::ItemStack;
 use mod_protocol::abi::{DrawList, DrawOp, GuestReply, OverlayOp, ScreenOp};
 use std::cell::RefCell;
 
-// colors of the b1.7.3 container sheets
 mod gui
 {
     pub const FACE: u32 = 0xFFC6C6C6;
@@ -13,7 +12,6 @@ mod gui
     pub const SLOT_SHADOW: u32 = 0xFF373737;
 }
 
-/// an immediate draw list, rebuilt each frame by the screen or hud that owns it
 #[derive(Default)]
 pub struct Draw
 {
@@ -34,14 +32,12 @@ impl Draw
         self
     }
 
-    /// FontRenderer.drawString, no shadow, as container titles draw
     pub fn text(&mut self, x: i32, y: i32, text: &str, color: u32) -> &mut Self
     {
         self.m_list.ops.push(DrawOp::Text { x, y, text: text.to_owned(), color, shadow: false, centered: false });
         self
     }
 
-    /// FontRenderer.drawStringWithShadow, for light text over the world or dark panels
     pub fn shadowed(&mut self, x: i32, y: i32, text: &str, color: u32) -> &mut Self
     {
         self.m_list.ops.push(DrawOp::Text { x, y, text: text.to_owned(), color, shadow: true, centered: false });
@@ -60,7 +56,6 @@ impl Draw
         self
     }
 
-    /// the uv region [u, v, width, height] of a texture of size [width, height] stretched over the rectangle
     pub fn region(&mut self, texture: &str, rect: [i32; 4], uv: [f32; 4], size: [f32; 2]) -> &mut Self
     {
         let [x, y, w, h] = rect;
@@ -74,7 +69,6 @@ impl Draw
         self
     }
 
-    /// needs api 1.3, color is argb so the alpha byte fades the whole image
     pub fn tinted(&mut self, texture: &str, x: i32, y: i32, w: i32, h: i32, color: u32) -> &mut Self
     {
         self.m_list.ops.push(DrawOp::TintedImage { texture: texture.to_owned(), x, y, w, h, color });
@@ -97,7 +91,6 @@ impl Draw
         self
     }
 
-    /// a container background as the b1.7.3 gui sheets paint it, rounded corners included, for any size
     pub fn panel(&mut self, x: i32, y: i32, w: i32, h: i32) -> &mut Self
     {
         let rects: [([i32; 4], u32); 19] = [
@@ -130,7 +123,6 @@ impl Draw
         self
     }
 
-    /// the sunken frame of a vanilla slot around an item area of size pixels with its corner at x y
     pub fn slot(&mut self, x: i32, y: i32, size: i32) -> &mut Self
     {
         self.rect(x, y, size, size, gui::SLOT);
@@ -150,7 +142,6 @@ impl Draw
     }
 }
 
-/// a client screen, slots of a container screen sync through vanilla packets and are drawn by the host
 pub trait Screen
 {
     fn init(&mut self, _width: i32, _height: i32, _pos: Option<mod_protocol::abi::BlockPos>, _data: &[u8]) {}
@@ -159,8 +150,7 @@ pub trait Screen
     fn mouse(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn release(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn key(&mut self, _character: char, _key: i32) {}
-    /// needs api 2.7, key that answers true to keep the key from the vanilla keys, as a focused text field
-    /// does with the inventory key, escape still closes the screen
+    /// needs api 2.7 and never keeps escape
     fn keyCaptured(&mut self, character: char, key: i32) -> bool
     {
         self.key(character, key);
@@ -170,35 +160,32 @@ pub trait Screen
     fn close(&mut self) {}
 }
 
-/// a panel drawn over a vanilla container screen, as a toggleable equipment list beside the inventory
 pub trait Overlay
 {
     fn draw(&mut self, draw: &mut Draw, size: [i32; 2], mouse: [i32; 2]);
-    /// true takes the click away from the vanilla screen
+    /// true takes the click from the vanilla screen
     fn mouse(&mut self, _x: i32, _y: i32, _button: i32) -> bool { false }
-    /// true takes the key away from the vanilla screen, hovered is the stack in the vanilla slot under the mouse
+    /// true takes the key from the vanilla screen
     fn key(&mut self, _character: char, _key: i32, _hovered: Option<ItemStack>) -> bool { false }
-    /// the mouse wheel, delta positive when rolled away from the player, true takes it away from the vanilla screen
+    /// delta is positive rolled away from the player
     fn scroll(&mut self, _x: i32, _y: i32, _delta: i32) -> bool { false }
-    /// needs api 1.5, true when the panel covers the point so the vanilla slot under it shows no highlight or tooltip
+    /// hides the slot highlight under the point
     fn covered(&mut self, _x: i32, _y: i32) -> bool { false }
-    /// needs api 1.6, true while the panel fills the container so every other overlay on the screen hides
+    /// hides other overlays
     fn exclusive(&mut self) -> bool { false }
 }
 
 thread_local! {
-    // ops that reached a screen while one of its own callbacks ran, by screen handler in arrival order
     static DEFERRED: RefCell<Vec<(u32, ScreenOp)>> = const { RefCell::new(Vec::new()) };
 }
 
-// a callback that closes or opens a screen makes the host send this screen an op before the callback returns
-// so that op waits and runs after it, which also puts a close after the callback that caused it
+// ops sent during a callback wait for it
 pub(crate) fn enter(handler: u32, screen: &RefCell<dyn Screen>, op: ScreenOp) -> Option<GuestReply>
 {
     let Ok(mut busy) = screen.try_borrow_mut()
     else
     {
-        // a frame drawn later has no use so only state changes wait
+        // late draws are dropped
         if !matches!(op, ScreenOp::Draw { .. })
         {
             DEFERRED.with(|deferred| deferred.borrow_mut().push((handler, op)));
@@ -225,8 +212,7 @@ fn deferred(handler: u32) -> Option<ScreenOp>
     })
 }
 
-// an overlay asked again from inside its own callback, such as the exclusive check of a screen that callback opened,
-// answers as an overlay that takes nothing and draws nothing
+// a busy overlay takes and draws nothing
 pub(crate) fn enterOverlay(overlay: &RefCell<dyn Overlay>, op: OverlayOp) -> GuestReply
 {
     match overlay.try_borrow_mut()

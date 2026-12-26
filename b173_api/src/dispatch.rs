@@ -10,7 +10,6 @@ use mod_protocol::abi::{
 use std::cell::{RefCell, RefMut};
 use std::rc::Rc;
 
-/// a running command: who sent it, its arguments and the reply shown to the sender
 pub struct Command
 {
     pub sender: Sender,
@@ -89,7 +88,6 @@ struct Tables
 type TaskSend = Rc<dyn Fn(&str) -> Vec<u8>>;
 type TaskReceive = Rc<dyn Fn(&[u8]) -> crate::Result<()>>;
 
-// what the server sends a joining player and how that player's client takes it
 #[derive(Clone)]
 pub(crate) struct ConfigTask
 {
@@ -168,7 +166,7 @@ pub(crate) fn setInterMod(handler: InterModHandler)
     TABLES.with(|tables| tables.borrow_mut().m_interMod = Some(handler));
 }
 
-// handlers are cloned out first, so a handler may register or call back into the host freely
+// cloned out before handlers run
 fn get<T: Clone>(pick: impl FnOnce(&Tables) -> Option<&T>) -> Option<T>
 {
     TABLES.with(|tables| pick(&tables.borrow()).cloned())
@@ -262,7 +260,6 @@ fn block(handle: u32, call: BlockCall) -> GuestReply
 
 fn wrap(raw: mod_protocol::abi::BlockCtx) -> BlockCtx { BlockCtx { raw } }
 
-// a void callback answers Unit, which the host reads as handled
 fn unit(body: impl FnOnce()) -> GuestReply
 {
     body();
@@ -395,7 +392,7 @@ fn entity(handle: u32, call: EntityCall) -> GuestReply
     }
 }
 
-// item calls carry no dimension, the host finds the entity in whichever world holds it
+// the host finds the entity in any world
 fn located(id: i32) -> Entity
 {
     World::OVERWORLD.entity(id).map_or(Entity { world: World::OVERWORLD, id }, |info| entityOf(&info))

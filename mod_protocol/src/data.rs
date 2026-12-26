@@ -19,10 +19,8 @@ const TAGS: &str = "tags";
 const DATA_MAPS: &str = "data_maps";
 const REGISTRIES: &str = "registries";
 const WHEN: &str = "when";
-// the key a data map value travels under, so scalars and tables both make a TOML document
 pub const VALUE_KEY: &str = "value";
 
-/// one data file of a mod, read the same way by the loader and by cargo b173 check
 pub enum DataFile
 {
     Block(Identifier, Box<BlockSpec>),
@@ -112,7 +110,6 @@ pub enum DataFile
     },
 }
 
-/// data/<namespace>/data_maps/<registry>/<map>.toml, any mod may add values to any map
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DataMapFile
@@ -139,7 +136,7 @@ fn identifier(namespace: &str, path: &str) -> Result<Identifier, String>
     Identifier::new(namespace, path).map_err(|error| error.to_string())
 }
 
-// data/<namespace>/<kind>/<path>.toml, only tags may name a namespace other than the owning mod
+// only tags may name another namespace
 fn split(name: &str) -> Option<(&str, &str, &str)>
 {
     let rest: &str = name.strip_prefix(DATA)?.strip_suffix(TOML)?;
@@ -148,15 +145,13 @@ fn split(name: &str) -> Option<(&str, &str, &str)>
     Some((namespace, kind, path))
 }
 
-/// a data file with the conditions its [when] table sets
 pub struct Parsed
 {
     pub file: DataFile,
     pub when: Option<LoadConditions>,
 }
 
-/// parses data/<namespace>/<kind>/<path>.toml of the mod owner, errors name the file; an owner of None is the
-/// override folder, which may write any namespace
+/// no owner may write any namespace
 pub fn parse(owner: Option<&str>, name: &str, text: &str) -> Result<Parsed, String>
 {
     let (namespace, kind, path) =
@@ -223,7 +218,6 @@ fn file(namespace: &str, kind: &str, path: &str, document: &Document) -> Result<
     }
 }
 
-// loot/blocks/minecraft/gravel names the block minecraft:gravel, loot/chests/<namespace>/<table> a chest table
 fn loot(path: &str, document: &Document) -> Result<DataFile, String>
 {
     let usage = || "needs loot/<blocks|entities|chests>/<namespace>/<path>.toml".to_owned();
@@ -241,7 +235,7 @@ fn loot(path: &str, document: &Document) -> Result<DataFile, String>
     Ok(DataFile::Loot { registry, target, spec: read(document)? })
 }
 
-// loot_pools/<blocks|entities|chests>/<namespace>/<target>/<pool>.toml, the last part only names the file
+// the last path part only names the file
 fn lootPool(path: &str, document: &Document) -> Result<DataFile, String>
 {
     let usage = || "needs loot_pools/<blocks|entities|chests>/<namespace>/<target>/<pool>.toml".to_owned();
@@ -259,7 +253,7 @@ fn lootPool(path: &str, document: &Document) -> Result<DataFile, String>
     Ok(DataFile::LootPool { target, id: identifier(namespace, targetPath)?, pool: read(document)? })
 }
 
-// machine_<part>/<owner>/<machine>/<name>.toml adds to the machine <owner>:<machine>
+// `machine_<part>/<owner>/<machine>/<name>.toml`
 fn machine(path: &str) -> Result<Identifier, String>
 {
     modRegistry(path).map(|(machine, _)| machine).ok_or_else(|| "needs <owner>/<machine>/<name>.toml".to_owned())
@@ -303,7 +297,7 @@ fn tagEntries(document: &Document) -> Result<(Vec<TagEntry>, bool), String>
     Ok((entries, spec.replace))
 }
 
-// <owner>/<registry>/<rest> names the mod registry <owner>:<registry> and what follows it
+// splits `<owner>/<registry>/<rest>`
 fn modRegistry(path: &str) -> Option<(Identifier, &str)>
 {
     let (owner, rest) = path.split_once('/')?;
@@ -311,7 +305,7 @@ fn modRegistry(path: &str) -> Option<(Identifier, &str)>
     Some((Identifier::new(owner, registry).ok()?, rest))
 }
 
-// registries/<owner>/<registry>/<entry>.toml adds the entry <namespace>:<entry>
+// `registries/<owner>/<registry>/<entry>.toml`
 fn entry(namespace: &str, path: &str, document: &Document) -> Result<DataFile, String>
 {
     let (registry, entry) = modRegistry(path).ok_or("needs registries/<owner>/<registry>/<entry>.toml")?;
@@ -319,7 +313,6 @@ fn entry(namespace: &str, path: &str, document: &Document) -> Result<DataFile, S
     Ok(DataFile::RegistryEntry { registry, id: identifier(namespace, entry)?, value })
 }
 
-// data_maps/<kind>/<map>.toml or data_maps/registries/<owner>/<registry>/<map>.toml for the map <namespace>:<map>
 fn dataMap(namespace: &str, path: &str, document: &Document) -> Result<DataFile, String>
 {
     let usage = || "needs data_maps/<registry>/<map>.toml or data_maps/registries/<owner>/<registry>/<map>.toml";
@@ -351,7 +344,6 @@ fn dataMap(namespace: &str, path: &str, document: &Document) -> Result<DataFile,
     Ok(DataFile::DataMap { map: identifier(namespace, mapPath)?, target, values, remove, replace: file.replace })
 }
 
-/// a data map value as the TOML document it travels as
 pub fn mapValue(value: toml::Value) -> Result<String, String>
 {
     let mut document: toml::Table = toml::Table::new();

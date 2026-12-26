@@ -2,7 +2,6 @@ use proc_macro::TokenStream;
 use quote::quote;
 use syn::{Ident, ImplItem, ItemFn, ItemImpl, parse_macro_input};
 
-// marks the register function, the loader calls it once in the register phase
 #[proc_macro_attribute]
 pub fn mod_main(_args: TokenStream, input: TokenStream) -> TokenStream
 {
@@ -38,7 +37,7 @@ fn behavior(input: TokenStream) -> TokenStream
     quote!(#item).into()
 }
 
-// records which trait methods the impl overrides, only those are routed from the host into wasm
+// only overridden methods reach wasm
 #[proc_macro_attribute]
 pub fn block_behavior(_args: TokenStream, input: TokenStream) -> TokenStream { behavior(input) }
 

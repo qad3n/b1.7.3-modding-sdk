@@ -49,7 +49,7 @@ impl StackSpec
 pub struct DropSpec
 {
     pub item: Identifier,
-    /// one value is a fixed count, two values are an inclusive range
+    /// a fixed count or an inclusive range
     #[serde(default = "oneCount")]
     pub count: Vec<i32>,
     #[serde(default)]
@@ -85,15 +85,13 @@ pub struct Cuboid
     pub from: [f32; 3],
     pub to: [f32; 3],
     pub texture: Option<String>,
-    /// the metadata values this cuboid shows for, every value when empty, as stair facings and open gates
     #[serde(default)]
     pub metas: Vec<i32>,
-    /// a face 2 to 5 whose neighbor must connect for the cuboid to show, as wall and fence arms
+    /// face 2 to 5 whose neighbour must connect
     #[serde(default)]
     pub connect: Option<i32>,
 }
 
-/// the six bed sprites, a bed of the bed template picks them by facing and half as BlockBed picks vanilla's
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct BedFaces
@@ -111,15 +109,13 @@ pub struct BedFaces
 #[serde(default, deny_unknown_fields)]
 pub struct BlockModelSpec
 {
-    /// a vanilla render type id such as 1 for crossed sprites or 2 for torches
+    /// 1 is crossed sprites and 2 is torches
     pub render_type: Option<i32>,
     pub cuboids: Vec<Cuboid>,
     pub translucent: bool,
-    /// blocks a connecting cuboid also joins besides itself and opaque cubes
     pub connects_to: Vec<Identifier>,
 }
 
-/// the hot path block methods a code mod can route into wasm, every other method keeps the template body
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum BlockMethod
@@ -145,20 +141,13 @@ pub enum BlockMethod
     CanProvidePower,
     Texture,
     ColorMultiplier,
-    /// api 1.12
     FaceTexture,
-    /// api 1.13
     Strength,
     Overlay,
-    /// api 1.14
     FaceRotation,
-    /// api 1.33
     Connections,
-    /// api 1.33
     Brightness,
-    /// api 1.45
     StateTexture,
-    /// api 1.53, World::blockEvent on this block, the way pistons and note blocks hear their events
     BlockEvent,
 }
 
@@ -175,17 +164,13 @@ pub enum ItemMethod
     StrVsBlock,
     CanHarvest,
     Crafted,
-    /// api 1.20
     UseDuration,
     UseAction,
     UsingTick,
     StoppedUsing,
     UseFinish,
-    /// api 1.23
     UseIcon,
-    /// api 1.33
     Name,
-    /// api 2.3
     IconStack,
 }
 
@@ -200,9 +185,7 @@ pub enum EntityMethod
     Death,
     CanSpawn,
     Pose,
-    /// replaces the template's own AI tick, updatePlayerActionState, the template moves and attacks no more
     Ai,
-    /// api 1.28: EntityLiving.moveEntityWithHeading, the mod moves the entity itself or leaves it to the template
     Travel,
 }
 
@@ -212,25 +195,16 @@ pub enum TileMethod
 {
     Tick,
     Removed,
-    /// api 1.20
     Pose,
-    /// api 1.33
     InsertItem,
-    /// api 1.33
     ExtractItem,
-    /// api 1.33: both energy calls
     Energy,
-    /// api 1.33: both fluid calls
     Fluid,
-    /// api 2.3
     TakeOutput,
-    /// api 2.6
     InsertWhole,
-    /// api 2.6
     ExtractWhole,
 }
 
-/// api 1.29
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum EffectMethod
@@ -240,7 +214,6 @@ pub enum EffectMethod
     Removed,
 }
 
-/// behavior binds a spec to a guest object, set by the sdk and absent for data content
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug, Default)]
 pub struct Behavior<M>
 {
@@ -248,7 +221,6 @@ pub struct Behavior<M>
     pub methods: Vec<M>,
 }
 
-/// one named property of a block state and its values, the first value listed is not special
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct PropertySpec
@@ -265,7 +237,6 @@ impl PropertySpec
     }
 }
 
-/// textures for the states whose properties match every entry of when
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct StateVariantSpec
@@ -275,18 +246,16 @@ pub struct StateVariantSpec
     pub textures: Option<FaceTextures>,
 }
 
-/// the named states of a block, saved by name so a mod may add or reorder properties between versions
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct BlockStatesSpec
 {
     pub properties: Vec<PropertySpec>,
-    /// a property absent here defaults to its first value
+    /// absent properties take their first value
     pub default: BTreeMap<String, String>,
     pub variants: Vec<StateVariantSpec>,
 }
 
-/// a change to a block another mod or vanilla owns, every absent field keeps the current value
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct BlockModifySpec
@@ -338,14 +307,12 @@ pub struct BlockSpec
     pub item: Option<ItemSpec>,
     pub tags: Vec<Identifier>,
     pub behavior: Option<Behavior<BlockMethod>>,
-    /// friction factor entities slide with, vanilla is 0.6 and ice 0.98
+    /// vanilla is 0.6 and ice 0.98
     pub slipperiness: Option<f32>,
-    /// boxes entities collide with in block units 0 to 16, empty lets entities pass, absent keeps the template's
+    /// empty lets entities pass
     pub collision: Option<Vec<Cuboid>>,
     pub bed: Option<BedFaces>,
-    /// decays like vanilla leaves, defaults to true for the leaves template
     pub leaves: Option<bool>,
-    /// keeps nearby leaves from decaying like a vanilla log
     pub sustains_leaves: Option<bool>,
 }
 
@@ -376,7 +343,6 @@ pub struct ArmorSpec
     pub protection: i32,
     pub durability: i32,
     pub texture: String,
-    /// multiplies the armor sheet, so one sheet serves several materials
     #[serde(default)]
     pub color: Option<u32>,
 }
@@ -414,9 +380,7 @@ pub struct ItemSpec
     pub vanilla_fallback: Option<Identifier>,
     pub tags: Vec<Identifier>,
     pub behavior: Option<Behavior<ItemMethod>>,
-    /// tints the icon, Item.getColorFromDamage
     pub color: Option<u32>,
-    /// a music disc the jukebox plays
     pub record: Option<RecordSpec>,
 }
 
@@ -424,9 +388,8 @@ pub struct ItemSpec
 #[serde(default, deny_unknown_fields)]
 pub struct RecordSpec
 {
-    /// a streaming sound, a mod's sounds/record/<name>.ogg plays as <modid>.record.<name>
+    /// mod sounds play as `<modid>.record.<name>`
     pub sound: String,
-    /// what the now playing line shows, vanilla discs show C418 - <name>
     pub title: String,
 }
 
@@ -449,7 +412,7 @@ pub struct SpawnSpec
     pub biomes: Vec<Identifier>,
 }
 
-/// adds an entity, vanilla or another mod's, to biome spawn lists, a weight of 0 removes it from them instead
+/// a weight of 0 removes the entity
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct SpawnModifySpec
@@ -458,7 +421,6 @@ pub struct SpawnModifySpec
     pub spawn: SpawnSpec,
 }
 
-/// one cuboid of a model part in model units, the uv overrides the part's texture offset for this box
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct ModelBox
@@ -469,7 +431,6 @@ pub struct ModelBox
     pub uv: Option<[i32; 2]>,
 }
 
-/// a ModelRenderer: boxes sharing one pivot and rotation, children render relative to it
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct ModelPart
@@ -481,11 +442,9 @@ pub struct ModelPart
     pub pivot: [f32; 3],
     pub rotation: [f32; 3],
     pub boxes: Vec<ModelBox>,
-    /// sheet size this part's uvs refer to, absent means the model's
     pub texture_size: Option<[i32; 2]>,
 }
 
-/// a ModelBase as data, drawn by the client with the entity's pose program
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct EntityModelSpec
@@ -519,15 +478,12 @@ pub struct EntitySpec
     pub behavior: Option<Behavior<EntityMethod>>,
     pub model: Option<EntityModelSpec>,
     pub sounds: Option<EntitySounds>,
-    /// Entity.isImmuneToFire: fire and lava never hurt it
     pub fire_immune: bool,
-    /// never despawns away from players, as a boss
     pub persistent: bool,
-    /// nothing pushes it or adds to its motion, only its own AI moves it
     pub immovable: bool,
 }
 
-/// sound pool names, an absent one keeps the template's and an empty one is silent
+/// absent keeps the template and empty is silent
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct EntitySounds
@@ -545,24 +501,21 @@ pub struct TileEntitySpec
     pub ticks: bool,
     pub sync: bool,
     pub behavior: Option<Behavior<TileMethod>>,
-    /// api 2.0: an energy buffer the loader keeps, saves, syncs and serves to other mods for this tile
     pub energy: Option<EnergyBufferSpec>,
-    /// api 2.0: a fluid tank the loader keeps, saves, syncs and serves to other mods for this tile
     pub tank: Option<TankSpec>,
 }
 
-/// api 2.0: one fluid at a time up to a capacity in thousandths of a bucket; the loader answers other mods' fill,
-/// drain and level calls for it
+/// thousandths of a bucket
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct TankSpec
 {
     pub capacity: i32,
-    /// fluid names the tank takes, any fluid when empty
+    /// empty takes any fluid
     pub accepts: Vec<String>,
-    /// one bit per block face in face order, set where fluid may come in
+    /// one bit per face
     pub input_faces: u8,
-    /// one bit per block face in face order, set where fluid may go out
+    /// one bit per face
     pub output_faces: u8,
 }
 
@@ -579,22 +532,17 @@ impl Default for TankSpec
     }
 }
 
-/// api 2.0: energy a tile holds in one kind; the loader answers other mods' demand, send, level and take calls for
-/// it, so two mods' machines connect with no code on either side
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct EnergyBufferSpec
 {
-    /// an energy kind, a bare name is taken in the mod's own namespace
     pub kind: String,
     pub capacity: i64,
-    /// the most one transfer may put in, zero takes nothing from outside
     pub input: i64,
-    /// the most one transfer may take out, zero gives nothing to outside
     pub output: i64,
-    /// one bit per block face in face order, set where energy may come in
+    /// one bit per face
     pub input_faces: u8,
-    /// one bit per block face in face order, set where energy may go out
+    /// one bit per face
     pub output_faces: u8,
 }
 
@@ -663,7 +611,6 @@ pub enum RecipeSpec
     ShapelessTagged(ShapelessTaggedSpec),
 }
 
-/// one recipe slot, an item or any member of an item tag
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct IngredientSpec
@@ -698,7 +645,6 @@ pub struct TagSpec
     pub values: Vec<TagValue>,
 }
 
-/// a tag member, either one id or every member of another tag
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum TagRef
 {
@@ -719,7 +665,7 @@ impl TagRef
     }
 }
 
-/// an optional entry is skipped quietly when its id or tag does not exist
+/// missing optional entries are skipped
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct TagEntry
@@ -728,7 +674,6 @@ pub struct TagEntry
     pub required: bool,
 }
 
-/// a tag file value, "ns:id", "#ns:tag" or { id = "...", required = false }
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(untagged)]
 pub enum TagValue
@@ -812,7 +757,6 @@ mod tests
     }
 }
 
-/// drops a mod adds to a block or entity, or puts in place of its beta drops with replace
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct LootSpec
@@ -821,8 +765,6 @@ pub struct LootSpec
     pub entries: Vec<LootEntrySpec>,
 }
 
-/// one drop rolled on its own: chance from 0 to 1, a count from count to max, player only for entities killed by a
-/// player, block_meta only for a block broken with that metadata
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct LootEntrySpec
@@ -844,7 +786,6 @@ pub struct LootEntrySpec
 
 fn always() -> f32 { 1.0 }
 
-/// which beta liquid a mod fluid behaves like for sounds, particles, render pass, fire, slow spreading and entities
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum FluidStyle
@@ -853,8 +794,7 @@ pub enum FluidStyle
     Lava,
 }
 
-/// a mod fluid: its flowing and still blocks use the flowing_fluid and still_fluid templates with this fluid's
-/// identifier as their material, and its bucket the fluid_bucket template; unset numbers follow the style
+/// unset numbers follow the style
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct FluidSpec
@@ -874,21 +814,16 @@ pub struct FluidSpec
     pub infinite: Option<bool>,
 }
 
-/// api 2.0: how the loader treats one named value a mod attaches to tiles, chunks, entities or the world
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct AttachmentSpec
 {
-    /// written with its holder and read back with it
     pub saved: bool,
-    /// sent to every client that sees the holder, when the value changes and when the client first sees the holder
     pub synced: bool,
-    /// on a player, stays through death
     pub kept: bool,
 }
 
-/// api 1.33: an energy kind and what one unit is worth in the loader's shared base unit, so machines of different
-/// mods power each other; kinds with no worth only move between blocks of the same kind
+/// kinds without worth never convert
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct EnergySpec
@@ -897,9 +832,6 @@ pub struct EnergySpec
     pub label: String,
 }
 
-/// a status effect: a hud colour and optional icon texture, attribute modifiers added once per level, and every
-/// interval ticks a heal for a positive amount or harm for a negative one, also once per level; api 1.29 lets a mod
-/// run its own code when the effect starts, ticks and ends
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct EffectSpec
@@ -921,19 +853,15 @@ pub struct EffectModifierSpec
     pub operation: crate::abi::ModifierOperation,
 }
 
-/// a mod particle on top of a beta one named as spawnParticle takes it, such as smoke, flame or reddust; colour is
-/// api 1.48: a mod damage type, data file data/<modid>/damage_types/<name>.toml; message is a lang key mods may
-/// show for hits of this type, behaviour comes from damage type tags such as minecraft:bypasses_armor
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(deny_unknown_fields)]
 pub struct DamageTypeSpec
 {
-    /// beta shows no death messages so the game never reads this, it is kept for later versions
+    /// the game never shows this message
     #[serde(default)]
     pub message: String,
 }
 
-/// 0xRRGGBB, scale multiplies the beta size, lifetime is in ticks, gravity only moves particles that fall
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ParticleSpec
@@ -949,7 +877,6 @@ pub struct ParticleSpec
     pub gravity: Option<f32>,
 }
 
-/// a mod achievement: lang keys or plain text for its title and description, an item icon and an optional parent
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct AchievementSpec
@@ -961,7 +888,6 @@ pub struct AchievementSpec
     pub parent: Option<Identifier>,
 }
 
-/// api 1.56: how the stats screen prints a stat's value as beta does, time counts ticks and distance centimetres
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum StatFormat
@@ -972,7 +898,6 @@ pub enum StatFormat
     Distance,
 }
 
-/// api 1.56: a mod stat, a lang key or plain text for its title and how its value reads
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct StatSpec
@@ -982,7 +907,6 @@ pub struct StatSpec
     pub format: StatFormat,
 }
 
-/// api 1.27: a number every living entity carries, modifiers change it and the value stays within min and max
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct AttributeSpec
@@ -997,7 +921,6 @@ impl Default for AttributeSpec
     fn default() -> AttributeSpec { AttributeSpec { default: 0.0, min: f64::MIN, max: f64::MAX } }
 }
 
-/// api 1.32: where /gamerule lists a rule
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum GameRuleCategory
@@ -1012,8 +935,6 @@ pub enum GameRuleCategory
     Misc,
 }
 
-/// api 1.32: a world setting saved with the save and changed with /gamerule, a whole number rule stays within min
-/// and max and a true or false rule ignores them
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct GameRuleSpec
@@ -1037,8 +958,6 @@ impl Default for GameRuleSpec
     }
 }
 
-/// api 1.35: a machine recipe viewers show as its own category, its workstations are the items that run it and the
-/// first is the category icon, the title falls back to that item's name
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct MachineSpec
@@ -1047,7 +966,6 @@ pub struct MachineSpec
     pub workstations: Vec<Identifier>,
 }
 
-/// api 1.35: one job of a machine as viewers show it, inputs to outputs with notes such as energy, time or heat
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct MachineRecipeSpec
@@ -1057,7 +975,7 @@ pub struct MachineRecipeSpec
     pub notes: Vec<String>,
 }
 
-/// api 1.35: an item or every item of a tag, meta -1 takes any damage, chance from 0 to 1 for an output
+/// meta -1 takes any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct MachineSlotSpec
@@ -1078,8 +996,6 @@ fn anyDamage() -> i32 { -1 }
 
 fn consumed() -> bool { true }
 
-/// api 1.40: a loot pool rolled rolls times, or a count from rolls to max_rolls, each roll picking exactly one entry
-/// by weight as modern loot pools do, for block, entity and chest loot alike
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct LootPoolSpec
@@ -1091,9 +1007,7 @@ pub struct LootPoolSpec
     pub entries: Vec<WeightedLootSpec>,
 }
 
-/// api 1.40: an entry a pool picks with its weight out of the pool's total, no item makes the pick drop nothing;
-/// an entry whose condition fails, player for an entity no player killed or block_meta for a block of other
-/// metadata, leaves the pick for that roll, the same item may be listed twice
+/// no item drops nothing
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct WeightedLootSpec
@@ -1114,9 +1028,6 @@ pub struct WeightedLootSpec
     pub block_meta: Option<i32>,
 }
 
-/// api 1.40: a job a machine runs, which the machine looks up by its inputs instead of keeping its own table, so any
-/// mod adds jobs to any machine; duration in ticks, or with duration_from_fuel the machine fuel value of the stack
-/// filling the first input; energy the job draws and energy it gives, both optional
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct MachineJobSpec
@@ -1132,8 +1043,7 @@ pub struct MachineJobSpec
     pub notes: Vec<String>,
 }
 
-/// api 1.40: an item or any item of a tag, meta -1 takes any damage; an input not consumed stays where it is and
-/// gains wear damage each job, as a tool or catalyst
+/// meta -1 takes any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobInputSpec
@@ -1152,8 +1062,6 @@ pub struct JobInputSpec
     pub wear: i32,
 }
 
-/// api 1.40: an output item with a chance from 0 to 1, or with from_input the stack that matched that input, its
-/// damage set to damage when given, so a repair hands back the same item mended
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobOutputSpec
@@ -1172,7 +1080,6 @@ pub struct JobOutputSpec
     pub damage: Option<i32>,
 }
 
-/// api 1.40: millibuckets of a fluid or, for an input, of any fluid of a fluid tag
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobFluidSpec
@@ -1184,7 +1091,6 @@ pub struct JobFluidSpec
     pub amount: i32,
 }
 
-/// api 1.40: energy of a kind a job draws or gives, each tick or in total over its duration
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobEnergySpec
@@ -1195,8 +1101,6 @@ pub struct JobEnergySpec
     pub per_tick: bool,
 }
 
-/// api 1.40: what an item or any item of a tag is worth to one machine, in the unit that machine defines (burn
-/// ticks, amplifier, fuel quality); for that machine it stands over the furnace fuel registry
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct MachineFuelSpec
@@ -1210,8 +1114,6 @@ pub struct MachineFuelSpec
     pub value: i32,
 }
 
-/// api 1.40: a slot every player wears one item in beside the vanilla inventory, taking items of tag, saved with the
-/// player and synced to every client; icon is the sprite an empty slot shows
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct AccessorySlotSpec
@@ -1231,8 +1133,7 @@ fn treeHeight() -> i32 { 4 }
 
 fn treeSpread() -> i32 { 3 }
 
-/// api 1.41: the modern generation steps, features of an earlier step run first in every populated chunk and within a
-/// step in the order of their stable keys, so load order never changes a chunk
+/// earlier steps run first
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum FeatureStep
@@ -1250,8 +1151,6 @@ pub enum FeatureStep
     TopLayerModification,
 }
 
-/// api 1.41: a named worldgen feature the loader places, every populated chunk of its dimension whose biome is in the
-/// biomes tag, or with placed only where a sapling, a structure or a decorator places it by name
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct FeatureSpec
@@ -1268,7 +1167,6 @@ pub struct FeatureSpec
     pub placed: bool,
 }
 
-/// api 1.41: what a feature places, custom ones call the mod's own handler with a seeded random
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum FeatureKind
@@ -1278,7 +1176,6 @@ pub enum FeatureKind
     Custom,
 }
 
-/// api 1.41: veins of a block state shaped as beta's ores, replacing only blocks of the replaces tag
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct OreFeatureSpec
@@ -1295,7 +1192,6 @@ pub struct OreFeatureSpec
     pub replaces: Identifier,
 }
 
-/// api 1.41: how a feature draws its height, uniform in min..max or the sum of one draw below each bound plus offset
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum HeightSpec
@@ -1312,8 +1208,6 @@ pub enum HeightSpec
     },
 }
 
-/// api 1.41: a tree shaped as beta's small oak, height from min_height plus a draw below spread, on soil of the soil
-/// tag, per_chunk tries in one of chance chunks
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct TreeFeatureSpec
@@ -1336,7 +1230,6 @@ pub struct TreeFeatureSpec
     pub chance: i32,
 }
 
-/// api 1.41: features a data file or loader.toml turns off by full name
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct FeatureModifySpec
@@ -1344,7 +1237,6 @@ pub struct FeatureModifySpec
     pub disable: Vec<Identifier>,
 }
 
-/// api 1.42: a weighted pool whose entries may name loot conditions and a count rule any mod registered
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ConditionalPoolSpec
@@ -1356,8 +1248,6 @@ pub struct ConditionalPoolSpec
     pub entries: Vec<ConditionalLootSpec>,
 }
 
-/// api 1.42: a pool entry that takes part in a roll only when every when condition passes and no unless condition
-/// does, its count from the count_by rule when named; conditions and rules go by their registered names
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ConditionalLootSpec
@@ -1410,7 +1300,6 @@ impl From<LootPoolSpec> for ConditionalPoolSpec
 
 impl ConditionalPoolSpec
 {
-    /// the api 1.40 pool when no entry names a condition or count rule, so older loaders take it
     pub fn plain(&self) -> Option<LootPoolSpec>
     {
         let entries: Option<Vec<WeightedLootSpec>> = self
@@ -1435,8 +1324,7 @@ impl ConditionalPoolSpec
 
 fn bucketful() -> i32 { 1000 }
 
-/// api 1.44: an item holding amount millibuckets of a fluid, full_meta -1 for any damage; draining it leaves the empty
-/// item, none when the container is used up, and filling the empty item gives the full one
+/// full_meta -1 takes any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct FluidContainerSpec
@@ -1451,8 +1339,7 @@ pub struct FluidContainerSpec
     pub amount: i32,
 }
 
-/// api 1.44: which stacks a block gives out, any stack, an item with meta -1 for any damage, any item of a tag, any
-/// item except the members of a tag, a full container of a fluid or of any fluid, an empty container
+/// meta -1 takes any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ItemFilter
@@ -1469,8 +1356,6 @@ pub enum ItemFilter
     Empty,
 }
 
-/// api 1.44: the job input at index takes any item that is no member of the except tag, as a recycler takes
-/// everything but its blacklist
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobInputRule
@@ -1480,7 +1365,6 @@ pub struct JobInputRule
     pub except: Option<Identifier>,
 }
 
-/// api 1.45: a model cuboid shown for the states whose properties match every entry of when, every state when empty
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct StateCuboid
@@ -1489,7 +1373,7 @@ pub struct StateCuboid
     pub when: BTreeMap<String, String>,
 }
 
-/// api 1.45: a block model whose cuboids follow named states instead of metadata, its cuboids' metas go unused
+/// cuboid metas go unused
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct StateModelSpec
@@ -1497,7 +1381,6 @@ pub struct StateModelSpec
     pub cuboids: Vec<StateCuboid>,
 }
 
-/// api 1.50: a change to an item another mod or vanilla owns, data/<modid>/modify/items/<name>.toml
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct ItemModifySpec
@@ -1509,8 +1392,6 @@ pub struct ItemModifySpec
     pub max_damage: Option<i32>,
 }
 
-/// api 1.50: recipes of any mod or vanilla removed by name, data/<modid>/modify/recipes/<name>.toml; a replacement is
-/// the mod's own recipe file beside it
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct RecipeModifySpec
@@ -1518,7 +1399,6 @@ pub struct RecipeModifySpec
     pub remove: Vec<Identifier>,
 }
 
-/// api 1.50: jobs of a machine removed by what they make, data/<modid>/modify/machines/<name>.toml
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct MachineModifySpec
@@ -1528,8 +1408,6 @@ pub struct MachineModifySpec
     pub remove_outputs: Vec<Identifier>,
 }
 
-/// api 1.50: a [when] table in any data file; the file loads only when every listed condition holds once all mods
-/// registered. registered, tag_empty and tag_filled are keyed by registry folder such as items or blocks
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct LoadConditions
@@ -1541,7 +1419,6 @@ pub struct LoadConditions
     pub tag_filled: BTreeMap<String, Vec<Identifier>>,
 }
 
-/// api 1.55: a block of a structure template palette, properties absent take their defaults
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct TemplateBlock
@@ -1551,9 +1428,7 @@ pub struct TemplateBlock
     pub properties: BTreeMap<String, String>,
 }
 
-/// api 1.55: a structure template, data/<modid>/structure_templates/<name>.toml. layers run bottom up, each a list of
-/// rows along z whose characters run along x; a palette character places its block, a chest character places a chest
-/// filled from that chest loot table, a space leaves the world as it is
+/// layers run bottom up
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct StructureTemplateSpec

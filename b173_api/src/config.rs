@@ -5,7 +5,6 @@ use std::fmt::Display;
 use std::ops::RangeInclusive;
 use std::rc::Rc;
 
-/// one option for Config::options, scope defaults to common
 pub struct Setting
 {
     m_option: ConfigOption,
@@ -62,14 +61,12 @@ impl Setting
         self
     }
 
-    /// only this machine reads it, never synced
     pub fn client(mut self) -> Self
     {
         self.m_option.scope = ConfigScope::Client;
         self
     }
 
-    /// the server value wins on every client while connected
     pub fn server(mut self) -> Self
     {
         self.m_option.scope = ConfigScope::Server;
@@ -87,7 +84,6 @@ pub struct Config;
 
 impl Config
 {
-    /// values live in config/<modid>.toml and the player edits them in the mod menu
     pub fn options(&self, settings: impl IntoIterator<Item = Setting>) -> Result<()>
     {
         let options: Vec<ConfigOption> = settings.into_iter().map(|setting| setting.m_option).collect();
@@ -108,7 +104,6 @@ impl Config
             .map_err(|error| Error(format!("config {key}: {}", error.0)))
     }
 
-    /// runs with the key after the player changes an option in the mod menu
     pub fn onChange(&self, handler: impl Fn(&str) + 'static) { dispatch::addConfigListener(Rc::new(handler)); }
 }
 

@@ -15,8 +15,6 @@ pub struct Blocks;
 
 impl Blocks
 {
-    /// the block with everything its builder declared: tile entity, states, models and drops, in the order the
-    /// loader needs them
     pub fn register(&self, name: &str, spec: BlockSpecBuilder) -> Result<ItemRef>
     {
         let id: Identifier = ownIdentifier(name)?;
@@ -73,23 +71,18 @@ impl Blocks
         expectUnit(call(ContentRequest::ReplaceBlock { id: ownIdentifier(id)?, spec: spec.m_spec }))
     }
 
-    /// named states for one of this mod's blocks, saved by name so properties may change between versions
     pub fn states(&self, name: &str, spec: BlockStatesSpec) -> Result<()>
     {
         expectUnit(call(ContentRequest::RegisterBlockStates { block: ownIdentifier(name)?, spec }))
     }
 
-    /// changes chosen properties of any block, other mods changing the same field are reported as conflicts
     pub fn modify(&self, spec: BlockModifySpec) -> Result<()> { expectUnit(call(ContentRequest::ModifyBlock { spec })) }
 
-    /// adds an entity to biome spawn lists, or with weight 0 removes it, for vanilla and other mods' mobs too
-    /// needs api 1.33, draws the block's item in 3d from model cuboids and its tile's model instead of a flat sprite
     pub fn itemModel(&self, name: &str, model: ItemModelSpec) -> Result<()>
     {
         expectUnit(call(ContentRequest::BlockItemModel { block: ownIdentifier(name)?, model }))
     }
 
-    /// needs api 1.45, cuboids picked by named state, each shown for the states matching its when entries
     pub fn stateModel(&self, name: &str, model: mod_protocol::spec::StateModelSpec) -> Result<()>
     {
         expectUnit(call(ContentRequest::SetStateModel { block: ownIdentifier(name)?, model }))
@@ -110,7 +103,6 @@ pub struct BlockSpecBuilder
     m_extras: Extras,
 }
 
-// what a block declares beside its spec, sent as separate calls by register
 #[derive(Default)]
 struct Extras
 {
@@ -147,7 +139,6 @@ impl BlockSpecBuilder
         drops(Vec<mod_protocol::spec::DropSpec>) => drops;
         fuel(i32) => fuel;
         model(mod_protocol::spec::BlockModelSpec) => model;
-        /// a bed of the bed template, its sprites picked by half and facing
         bed(mod_protocol::spec::BedFaces) => bed;
         slipperiness(f32) => slipperiness;
         opacity(i32) => opacity;
@@ -167,63 +158,54 @@ impl BlockSpecBuilder
         self
     }
 
-    /// binds a tile entity registered elsewhere, or shared with other blocks
     pub fn tileEntity(mut self, tile: impl IntoName) -> Self
     {
         self.m_spec.tile_entity = super::named(tile.intoName(), "tile entity");
         self
     }
 
-    /// a tile entity of the block's own name, registered with it
     pub fn tile(mut self, tile: Tile) -> Self
     {
         self.m_extras.m_tile = Some(tile);
         self
     }
 
-    /// a named state property, saved by name so values may change between versions
     pub fn property(mut self, property: Property) -> Self
     {
         self.m_extras.m_states.properties.push(property.m_spec);
         self
     }
 
-    /// the state a placed block starts in, by default every property's first value
     pub fn defaultState(mut self, property: &str, value: &str) -> Self
     {
         self.m_extras.m_states.default.insert(property.to_owned(), value.to_owned());
         self
     }
 
-    /// textures for the states that match the variant
     pub fn variant(mut self, variant: Variant) -> Self
     {
         self.m_extras.m_states.variants.push(variant.m_spec);
         self
     }
 
-    /// cuboids picked by named state
     pub fn stateModel(mut self, model: StateModelSpec) -> Self
     {
         self.m_extras.m_stateModel = Some(model);
         self
     }
 
-    /// the block's item drawn in 3d from model cuboids and its tile's model
     pub fn itemModel(mut self, model: ItemModelSpec) -> Self
     {
         self.m_extras.m_itemModel = Some(model);
         self
     }
 
-    /// drops added to the block's own, replace drops what beta or other mods added before
     pub fn loot(mut self, loot: LootSpec) -> Self
     {
         self.m_extras.m_loot = Some(loot);
         self
     }
 
-    /// needs api 1.12, how the block's own item behaves in the hand, as an ItemBlock subclass placing onto water
     pub fn itemBehavior(mut self, behavior: impl ItemBehavior + 'static) -> Self
     {
         let methods: Vec<ItemMethod> = behavior::methods(behavior.overridden(), &behavior::ITEM_METHODS);

@@ -30,7 +30,6 @@ impl ShapedBuilder
 {
     pub fn pattern<const N: usize>(self, rows: [&str; N]) -> Self { self.rows(&rows) }
 
-    /// the pattern as a slice, for recipe tables whose rows differ in count
     pub fn rows(mut self, rows: &[&str]) -> Self
     {
         self.m_pattern = rows.iter().map(|row| (*row).to_owned()).collect();
@@ -39,7 +38,7 @@ impl ShapedBuilder
 
     pub fn key(self, symbol: char, item: impl Into<ItemRef>) -> Self { self.keyStack(symbol, ItemStack::of(item, 1)) }
 
-    /// a key that needs one metadata, or any metadata with damage -1
+    /// damage -1 takes any metadata
     pub fn keyStack(mut self, symbol: char, stack: ItemStack) -> Self
     {
         match stackSpec(&stack)
@@ -55,7 +54,6 @@ impl ShapedBuilder
         self
     }
 
-    /// needs api 1.15, a key any member of an item tag fills, so other mods' items take part
     pub fn keyTag(mut self, symbol: char, tag: &str) -> Self
     {
         match Identifier::parse(tag.trim_start_matches('#'))
@@ -125,7 +123,6 @@ impl Recipes
         expectUnit(call(ContentRequest::RegisterRecipe { name: name.to_owned(), spec }))
     }
 
-    /// needs api 1.39, a shapeless recipe whose ingredients may each be any member of an item tag
     pub fn shapelessTagged(&self, name: &str, result: ItemStack, ingredients: Vec<IngredientSpec>) -> Result<()>
     {
         let spec: RecipeSpec =

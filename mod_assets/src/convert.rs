@@ -6,7 +6,7 @@ use std::io::{BufWriter, Read};
 use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
-// bump when the same recipe and download would now give different files, so every cache rebuilds
+// bump when the converted output changes
 const CONVERTER_VERSION: u32 = 1;
 const STAMP_FILE: &str = ".stamp";
 const LANG_OUT: &str = "lang/en_US.lang";
@@ -19,7 +19,6 @@ pub enum Outcome
     Cached,
 }
 
-// cache holds assets/<modid>/... ready to mount as a modern pack
 pub fn install(recipeText: &str, modId: &str, input: &Path, cache: &Path) -> Result<Outcome, String>
 {
     let recipe: Recipe = Recipe::parse(recipeText)?;
@@ -27,7 +26,7 @@ pub fn install(recipeText: &str, modId: &str, input: &Path, cache: &Path) -> Res
     let rules: String = hash(&[CONVERTER_VERSION.to_string().as_str(), recipeText]);
     let empty: bool = std::fs::read_dir(input).map_or(true, |mut entries| entries.next().is_none());
 
-    // the player may delete the downloads once a cache from this recipe exists
+    // a finished cache outlives the downloads
     if empty && stamped.lines().next() == Some(rules.as_str())
     {
         return Ok(Outcome::Cached);
@@ -58,13 +57,12 @@ pub fn install(recipeText: &str, modId: &str, input: &Path, cache: &Path) -> Res
         }
     };
 
-    // the stamp only appears with a finished cache so a crash mid convert retries next launch
+    // the stamp marks a finished cache
     remove(cache)?;
     std::fs::rename(&temp, cache).map_err(|error| format!("{}: {error}", cache.display()))?;
     Ok(Outcome::Converted(count))
 }
 
-// one file per download, matched by hash, else by name when the recipe lists no hashes
 fn find(recipe: &Recipe, input: &Path) -> Result<Vec<(PathBuf, String)>, String>
 {
     let mut files: Vec<PathBuf> = match std::fs::read_dir(input)
@@ -321,7 +319,7 @@ impl Archive
         let name: String = self.name();
         let file = self.m_zip.by_name(entry).map_err(|_| format!("{entry} is not in {name}"))?;
         let mut bytes: Vec<u8> = Vec::new();
-        // the declared size is not trusted so a forged entry cannot inflate without bound
+        // the declared size is untrusted
         file.take(ENTRY_LIMIT + 1).read_to_end(&mut bytes).map_err(|error| format!("{entry} in {name}: {error}"))?;
 
         if bytes.len() as u64 > ENTRY_LIMIT
@@ -358,7 +356,6 @@ struct Image
 
 impl Image
 {
-    // any png layout widened to 8 bit rgba
     fn decode(bytes: &[u8]) -> Result<Self, String>
     {
         let mut decoder: png::Decoder<&[u8]> = png::Decoder::new(bytes);
@@ -404,7 +401,6 @@ impl Image
         tile
     }
 
-    // pixels replace what is below them alpha included
     fn paste(&mut self, pixels: &[u8], width: usize, at: [usize; 2])
     {
         let [x, y]: [usize; 2] = at;
@@ -415,7 +411,7 @@ impl Image
         }
     }
 
-    // nearest pixel from each target pixel's center like PIL resize with NEAREST
+    // nearest pixel like PIL NEAREST
     fn scale(self, width: usize, height: usize) -> Self
     {
         if width == self.m_width && height == self.m_height

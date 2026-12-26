@@ -3,10 +3,8 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path};
 
 pub const RECIPE_FILE: &str = "assets.toml";
-// widest canvas or output a compose step may ask for so a recipe cannot exhaust memory
 const COMPOSE_LIMIT: u32 = 4096;
 
-// a file the player downloads themselves and drops in mods/<modid>_assets
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Download
@@ -14,12 +12,12 @@ pub struct Download
     pub name: String,
     #[serde(default)]
     pub url: String,
-    // accepted versions, any file with this name when empty
+    // empty accepts any version
     #[serde(default)]
     pub sha256: Vec<String>,
 }
 
-// one file, or every file below a folder when from ends with a slash
+// a trailing slash copies the whole folder
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Copy
@@ -30,7 +28,6 @@ pub struct Copy
     pub to: String,
 }
 
-// a terrain style sheet cut into one png per tile, tiles counted left to right then down
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Slice
@@ -43,7 +40,6 @@ pub struct Slice
     pub tiles: BTreeMap<String, String>,
 }
 
-// rectangles of one image pasted onto a canvas, later parts over earlier ones, then scaled to size by nearest pixel
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Compose
@@ -56,14 +52,13 @@ pub struct Compose
     pub canvas: [u32; 2],
     #[serde(default)]
     pub size: Option<[u32; 2]>,
-    // rrggbbaa the canvas starts as, clear when empty
     #[serde(default)]
     pub fill: String,
     #[serde(default)]
     pub parts: Vec<Part>,
 }
 
-// left top width height of the image, pasted with its corner at at
+// left top width height then paste corner
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Part
@@ -72,7 +67,7 @@ pub struct Part
     pub at: [u32; 2],
 }
 
-// keys starting with from become to plus the rest, with cut removed from the end and add appended
+// swaps the prefix then cuts and adds
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Rule
@@ -85,7 +80,6 @@ pub struct Rule
     pub add: String,
 }
 
-// a key=value or json lang file, keys no rule matches are dropped
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Lang
@@ -116,7 +110,6 @@ impl Recipe
         Ok(recipe)
     }
 
-    // index of the download a step reads, the first one when it names none
     pub fn download(&self, name: Option<&str>) -> Result<usize, String>
     {
         match name
@@ -197,7 +190,6 @@ impl Recipe
 
 impl Compose
 {
-    // rgba bytes of fill, clear when it is empty
     pub(crate) fn color(&self) -> Result<[u8; 4], String>
     {
         if self.fill.is_empty()
@@ -254,8 +246,7 @@ impl Compose
     }
 }
 
-// a relative path that stays below the folder it is joined to
-// a colon is refused because windows reads c: as a drive that replaces the folder on join
+// windows reads a colon as a drive
 pub fn inside(path: &str) -> bool
 {
     let plain: bool = Path::new(path).components().all(|component| matches!(component, Component::Normal(_)));

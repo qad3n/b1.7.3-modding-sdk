@@ -21,8 +21,6 @@ pub enum NetRequest
         player: i32, channel: Identifier
     },
 
-    /// api 1.54: a configuration task named <modid>:<name> every joining client with this mod runs, in load order,
-    /// before play starts, registration only
     RegisterConfigTask
     {
         name: String, handler: Handle

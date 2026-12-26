@@ -22,7 +22,7 @@ fn slot(stack: &ItemStack, chance: f32) -> Result<MachineSlotSpec>
 
 impl MachineRecipeBuilder
 {
-    /// a stack the machine takes, damage -1 takes any
+    /// damage -1 takes any damage
     pub fn input(mut self, stack: ItemStack) -> Self
     {
         match slot(&stack, 1.0)
@@ -34,7 +34,6 @@ impl MachineRecipeBuilder
         self
     }
 
-    /// any item of a tag
     pub fn inputTag(mut self, tag: &str, count: i32) -> Self
     {
         match Identifier::parse(tag)
@@ -52,7 +51,6 @@ impl MachineRecipeBuilder
 
     pub fn output(self, stack: ItemStack) -> Self { self.chance(stack, 1.0) }
 
-    /// an output the machine gives with a chance from 0 to 1
     pub fn chance(mut self, stack: ItemStack, chance: f32) -> Self
     {
         match slot(&stack, chance)
@@ -64,7 +62,6 @@ impl MachineRecipeBuilder
         self
     }
 
-    /// a line under the recipe such as its energy, time or heat
     pub fn note(mut self, text: &str) -> Self
     {
         self.m_spec.notes.push(text.to_owned());
@@ -84,8 +81,7 @@ impl MachineRecipeBuilder
 
 impl Machines
 {
-    /// needs api 1.35, a machine named <modid>:<name> recipe viewers show as a category, run by the workstation
-    /// items with the first as its icon, titled by that item's name when no title is given
+    /// the first workstation is the icon
     pub fn register(&self, name: &str, title: Option<&str>, workstations: &[&str]) -> Result<MachineRef>
     {
         let workstations: Vec<Identifier> =
@@ -94,7 +90,6 @@ impl Machines
         super::content::registered(name, |id| ContentRequest::RegisterMachine { name: id.clone(), spec })
     }
 
-    /// needs api 1.50, drops every job of any mod's machine that makes one of the outputs
     pub fn removeJobs(&self, machine: impl crate::IntoName, outputs: &[&str]) -> Result<()>
     {
         let outputs: Vec<Identifier> = outputs.iter().map(|item| ownIdentifier(item)).collect::<Result<_>>()?;
@@ -103,29 +98,23 @@ impl Machines
         expectUnit(call(ContentRequest::ModifyMachine { spec }))
     }
 
-    /// needs api 1.35, a recipe for a machine of this mod by name or of any mod by its full name
     pub fn recipe(&self, machine: &str) -> MachineRecipeBuilder
     {
         MachineRecipeBuilder { m_machine: ownIdentifier(machine), m_spec: MachineRecipeSpec::default(), m_error: None }
     }
 
-    /// needs api 1.40, a job the machine runs and finds with matchJob, duration in ticks
     pub fn job(&self, machine: &str, duration: i32) -> crate::JobBuilder { crate::JobBuilder::new(machine, duration) }
 
-    /// needs api 1.40, what an item is worth to a machine in its own unit (burn ticks, amplifier, quality), standing
-    /// over the furnace fuels for that machine only, found with machineFuel
     pub fn fuel(&self, machine: &str, item: &str, value: i32) -> Result<()>
     {
         crate::jobs::addFuel(machine, Some(ownIdentifier(item)?), None, value)
     }
 
-    /// needs api 1.40, a fuel value for every item of a tag
     pub fn fuelTag(&self, machine: &str, tag: &str, value: i32) -> Result<()>
     {
         crate::jobs::addFuel(machine, None, Some(ownIdentifier(tag.trim_start_matches('#'))?), value)
     }
 
-    /// needs api 1.35, an item that runs a machine, minecraft:crafting and minecraft:smelting included
     pub fn workstation(&self, machine: &str, item: &str) -> Result<()>
     {
         expectUnit(call(ContentRequest::AddWorkstation {

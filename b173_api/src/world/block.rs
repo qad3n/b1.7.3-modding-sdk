@@ -5,7 +5,6 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::rc::Rc;
 
-/// what a block callback knows: where it runs and whether this side owns the world
 #[derive(Clone, Copy, Debug)]
 pub struct BlockCtx
 {
@@ -20,18 +19,14 @@ impl BlockCtx
 
     pub fn block(&self) -> i32 { self.raw.block }
 
-    /// this block's named state, the way to read variants of a block with more than 16 states
     pub fn state(&self) -> Option<StateData> { self.world().blockState(self.raw.pos) }
 
     pub fn setState(&self, state: StateData) -> Result<bool> { self.world().setBlockState(self.raw.pos, state) }
 
-    /// needs api 1.39, this block's named state from the per epoch cache, still the removed one's in removal callbacks
     pub fn stateAt(&self) -> Option<Rc<StateData>> { crate::stateOf(self.raw.block, self.raw.meta) }
 
-    /// needs api 1.37, this block is the named one, a bare name means this mod's
     pub fn is(&self, name: &str) -> bool { crate::blockIs(self.raw.block, name) }
 
-    /// needs api 1.37, this block sits in the tag
     pub fn tagged(&self, tag: &str) -> bool { crate::blockTagged(self.raw.block, tag) }
 
     pub fn meta(&self) -> u8 { self.raw.meta as u8 }

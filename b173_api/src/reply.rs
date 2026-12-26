@@ -3,7 +3,6 @@ use mod_protocol::Identifier;
 use mod_protocol::abi::{EnergyDemand, EntityInfo, FluidBlock, FluidStack, GameRuleValue, HostReply, ItemInfo};
 use serde::de::DeserializeOwned;
 
-// host replies the SDK expects, anything else becomes an Error carrying the host's reason
 fn unexpected(reply: HostReply) -> Error
 {
     match reply
@@ -177,7 +176,6 @@ pub(crate) fn expectId(reply: HostReply) -> Option<Identifier>
     }
 }
 
-// saved mod data, the default when nothing was stored, and a warning plus the default when it no longer decodes
 pub(crate) fn fetchData<T: DeserializeOwned + Default>(reply: HostReply) -> T
 {
     let bytes: Vec<u8> = expectBytes(crate::rt::logged(reply)).unwrap_or_default();

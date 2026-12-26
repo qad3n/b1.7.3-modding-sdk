@@ -27,7 +27,6 @@ fn adjust(world: World, pos: BlockPos, delta: i64) -> Result<Amount>
     Ok(Amount(battery.stored - before))
 }
 
-// energy:network answers questions about the whole network
 struct Network;
 
 impl Service for Network
@@ -42,7 +41,6 @@ impl Service for Network
     }
 }
 
-// energy:storage answers at each battery block
 struct BatteryLookup;
 
 impl Lookup for BatteryLookup

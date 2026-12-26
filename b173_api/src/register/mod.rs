@@ -36,7 +36,6 @@ pub use services::Services;
 pub use ui::{ScreenBuilder, Screens};
 pub use world::{Dimension, Dimensions, SpawnQuery, Structure, Structures, Worldgen, spawnEntry};
 
-/// the context handed to #[mod_main], registration only works while the loader is in its register phase
 pub struct RegisterCtx
 {
     pub(crate) m_modId: String,
@@ -72,52 +71,36 @@ impl RegisterCtx
 
     pub fn tags(&mut self) -> Tags { Tags }
 
-    /// needs api 1.49, registries and data maps of this mod's own
     pub fn registries(&mut self) -> ModRegistries { ModRegistries }
 
-    /// needs api 1.51, item stack component types
     pub fn components(&mut self) -> Components { Components }
 
-    /// needs api 1.51, which attachments clients see
     pub fn attachments(&mut self) -> Attachments { Attachments }
 
-    /// needs api 1.54, steps joining clients run before play
     pub fn configTasks(&mut self) -> ConfigTasks { ConfigTasks }
 
-    /// needs api 1.19
     pub fn loot(&mut self) -> Loot { Loot }
 
-    /// needs api 1.21
     pub fn fluids(&mut self) -> Fluids { Fluids }
 
-    /// needs api 1.22
     pub fn effects(&mut self) -> Effects { Effects }
 
-    /// needs api 1.24
     pub fn particles(&mut self) -> Particles { Particles }
 
-    /// needs api 1.25
     pub fn achievements(&mut self) -> Achievements { Achievements }
 
-    /// needs api 1.56
     pub fn stats(&mut self) -> Stats { Stats }
 
-    /// needs api 1.27
     pub fn attributes(&mut self) -> Attributes { Attributes }
 
-    /// needs api 1.32
     pub fn gameRules(&mut self) -> GameRules { GameRules }
 
-    /// needs api 1.33
     pub fn energy(&mut self) -> Energies { Energies }
 
-    /// needs api 1.48
     pub fn damageTypes(&mut self) -> DamageTypes { DamageTypes }
 
-    /// needs api 1.35
     pub fn machines(&mut self) -> Machines { Machines }
 
-    /// needs api 1.40
     pub fn accessories(&mut self) -> crate::Accessories { crate::Accessories }
 
     pub fn worldgen(&mut self) -> Worldgen { Worldgen }
@@ -136,7 +119,6 @@ impl Lang
     pub fn translate(&self, key: &str) -> String { crate::world::translate(key) }
 }
 
-// a builder step cannot fail, a name that does not parse is logged and the step is skipped
 fn named<E: std::fmt::Display>(parsed: std::result::Result<Identifier, E>, what: &str) -> Option<Identifier>
 {
     parsed.map_err(|error| crate::warn(&format!("{what}: {error}"))).ok()
@@ -147,7 +129,6 @@ pub fn ownIdentifier(name: &str) -> Result<Identifier> { Ok(Identifier::parseIn(
 #[deprecated(note = "use toBytes")]
 pub fn bytes<T: Serialize>(value: &T) -> Vec<u8> { toBytes(value) }
 
-// reads toBytes output and the stored form setSynced and the data setters write, as a pose's synced bytes
 pub fn fromBytes<T: DeserializeOwned>(bytes: &[u8]) -> Result<T> { Ok(mod_protocol::wire::decodeStored(bytes)?) }
 
 pub fn toBytes<T: Serialize>(value: &T) -> Vec<u8> { crate::world::encode(value) }
@@ -174,7 +155,6 @@ mod tests
     {
         let shown: Shown = Shown { m_dark: true, m_swell: SWELL, m_target: Some(TARGET) };
 
-        // setSynced stores through encodeStored and PoseInput.synced carries those bytes unchanged
         let stored: Vec<u8> = mod_protocol::wire::encodeStored(&shown);
         let positional: Option<Shown> = crate::world::decode(&stored).ok();
         assert_ne!(positional.as_ref(), Some(&shown), "the positional decode poses used before misreads stored bytes");

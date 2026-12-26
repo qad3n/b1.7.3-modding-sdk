@@ -7,15 +7,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 type Recipes = Rc<Vec<Rc<MachineRecipeView>>>;
-// keyed by the machine as callers spell it, each entry keeps the epoch and content generation it was read in
 type RecipeCache = HashMap<String, (u32, i32, Recipes)>;
 
 thread_local! {
     static RECIPES: RefCell<RecipeCache> = RefCell::new(HashMap::new());
 }
 
-/// needs api 1.35, every recipe registered for a machine by any mod, a bare name means this mod's, cached until the
-/// numeric ids or the content change
 pub fn machineRecipes(machine: &str) -> Recipes
 {
     let epoch: u32 = epoch();
@@ -45,7 +42,7 @@ pub fn machineRecipes(machine: &str) -> Recipes
     recipes
 }
 
-// a slot takes a stack of one of its items, any damage when it lists -1, and at least its count
+// damage -1 takes any damage
 fn fills(slot: &MachineSlot, stack: &StackData) -> bool
 {
     slot.stacks.iter().any(|want| {
@@ -54,7 +51,7 @@ fn fills(slot: &MachineSlot, stack: &StackData) -> bool
     })
 }
 
-// each input slot needs a stack of its own, the bits of used mark the stacks already given to a slot
+// used marks stacks already given to a slot
 fn matches(recipe: &MachineRecipeView, stacks: &[ItemStack]) -> bool
 {
     let mut used: u64 = 0;
@@ -68,8 +65,6 @@ fn matches(recipe: &MachineRecipeView, stacks: &[ItemStack]) -> bool
         })
 }
 
-/// needs api 1.35, the first recipe of a machine whose inputs the stacks fill, tag and any damage inputs included, so
-/// a machine runs on what every mod registered for it
 pub fn machineRecipe(machine: &str, stacks: &[ItemStack]) -> Option<Rc<MachineRecipeView>>
 {
     machineRecipes(machine).iter().find(|recipe| matches(recipe, stacks)).map(Rc::clone)

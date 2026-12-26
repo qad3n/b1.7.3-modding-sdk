@@ -8,26 +8,20 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::marker::PhantomData;
 
-/// needs api 1.49, registries and data maps mods create for content other mods and data files add to
 pub struct ModRegistries;
 
-/// a registry of entries of type T, created by one mod and filled by any mod or data file under
-/// data/<namespace>/registries/<owner>/<registry>/<entry>.toml
 pub struct ModRegistry<T>
 {
     m_id: Identifier,
     m_kind: PhantomData<T>,
 }
 
-/// one value of type T per entry of a registry, set by id or #tag from code or from
-/// data/<namespace>/data_maps/<registry>/<map>.toml
 pub struct DataMap<T>
 {
     m_id: Identifier,
     m_kind: PhantomData<T>,
 }
 
-// a data map value travels as a TOML document with the value under one key
 #[derive(Serialize, Deserialize)]
 struct Wrapped<T>
 {
@@ -55,7 +49,6 @@ fn entries(reply: HostReply) -> Vec<(Identifier, String)>
 
 impl ModRegistries
 {
-    /// a registry named <modid>:<name>, synced registries reach clients with the server's entries
     pub fn create<T>(&self, name: &str, synced: bool) -> Result<ModRegistry<T>>
     {
         let id: Identifier = ownIdentifier(name)?;
@@ -63,13 +56,11 @@ impl ModRegistries
         Ok(ModRegistry::named(id))
     }
 
-    /// a data map named <modid>:<name> over a built in registry kind
     pub fn dataMap<T>(&self, name: &str, registry: RegistryKind, synced: bool) -> Result<DataMap<T>>
     {
         self.createMap(name, MapTarget::Kind(registry), synced)
     }
 
-    /// a data map named <modid>:<name> over a mod registry
     pub fn dataMapOf<T, E>(&self, name: &str, registry: &ModRegistry<E>, synced: bool) -> Result<DataMap<T>>
     {
         self.createMap(name, MapTarget::Registry(registry.m_id.clone()), synced)
@@ -85,7 +76,6 @@ impl ModRegistries
 
 impl<T> ModRegistry<T>
 {
-    /// another mod's registry by its full name, usually from that mod's api crate
     pub fn named(id: impl IntoName) -> Self
     {
         let id: Identifier = id.intoName().unwrap_or_else(|error| {
@@ -100,7 +90,6 @@ impl<T> ModRegistry<T>
 
 impl<T: Serialize + DeserializeOwned> ModRegistry<T>
 {
-    /// an entry named <modid>:<name>, while mods load
     pub fn register(&self, name: &str, value: &T) -> Result<Ref<kind::Registry>>
     {
         let id: Identifier = ownIdentifier(name)?;
@@ -127,7 +116,6 @@ impl<T: Serialize + DeserializeOwned> ModRegistry<T>
         self.entries().into_iter().find(|(entry, _)| *entry == id).map(|(_, value)| value)
     }
 
-    /// adds entries or #nested tags to a tag of this registry, while mods load
     pub fn tag(&self, tag: &str, members: &[&str]) -> Result<()>
     {
         let entries: Vec<TagEntry> = members
@@ -156,7 +144,6 @@ impl<T: Serialize + DeserializeOwned> ModRegistry<T>
 
 impl<T> DataMap<T>
 {
-    /// another mod's data map by its full name
     pub fn named(id: impl IntoName) -> Self
     {
         let id: Identifier = id.intoName().unwrap_or_else(|error| {
@@ -171,7 +158,7 @@ impl<T> DataMap<T>
 
 impl<T: Serialize + DeserializeOwned> DataMap<T>
 {
-    /// sets the value of an entry or of every member of a #tag, while mods load; later mods win
+    /// later mods win
     pub fn set(&self, key: &str, value: &T) -> Result<()>
     {
         let value: String = encode(&Wrapped { value })?;
@@ -184,7 +171,6 @@ impl<T: Serialize + DeserializeOwned> DataMap<T>
         }))
     }
 
-    /// clears the value an earlier mod set for an entry or a #tag
     pub fn remove(&self, key: &str) -> Result<()>
     {
         let remove: Vec<TagRef> = vec![TagRef::parse(key)?];

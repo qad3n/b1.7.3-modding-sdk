@@ -1,4 +1,3 @@
-/// identifiers of vanilla content, the loader maps each to its b1.7.3 numeric id
 pub mod block
 {
     pub const STONE: &str = "minecraft:stone";
@@ -41,7 +40,6 @@ pub mod entity
     pub const SPIDER: &str = "minecraft:spider";
 }
 
-/// block materials a block builder's material takes, mod fluids add <modid>:<fluid>
 pub mod material
 {
     pub const ROCK: &str = "rock";
@@ -60,7 +58,6 @@ pub mod material
     pub const TNT: &str = "tnt";
 }
 
-/// step sounds a block builder's sound takes
 pub mod step_sound
 {
     pub const STONE: &str = "stone";

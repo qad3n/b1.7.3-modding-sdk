@@ -11,10 +11,6 @@ use serde::de::DeserializeOwned;
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-/// a named value this mod keeps on block entities, chunks, entities, players or the save, declared once while the
-/// mod loads; the loader saves it, sends it to clients and keeps it through death as its options say
-///
-/// `static CHARGE: Attachment<i32> = Attachment::new("charge").saved().synced();`
 pub struct Attachment<T>
 {
     m_name: &'static str,
@@ -24,27 +20,23 @@ pub struct Attachment<T>
 
 impl<T> Attachment<T>
 {
-    /// lives until its holder is unloaded unless an option below says more
     pub const fn new(name: &'static str) -> Self
     {
         Self { m_name: name, m_spec: AttachmentSpec { saved: false, synced: false, kept: false }, m_value: PhantomData }
     }
 
-    /// written with its holder and read back with it
     pub const fn saved(mut self) -> Self
     {
         self.m_spec.saved = true;
         self
     }
 
-    /// every client that sees the holder gets the value, when it changes and when the client first sees the holder
     pub const fn synced(mut self) -> Self
     {
         self.m_spec.synced = true;
         self
     }
 
-    /// on a player, stays through death
     pub const fn kept(mut self) -> Self
     {
         self.m_spec.kept = true;
@@ -87,7 +79,7 @@ impl<T: Serialize + DeserializeOwned> Attachment<T>
         }))
     }
 
-    /// none when the holder has no value, or when the stored one can no longer be read
+    /// also empty when the stored value is unreadable
     pub fn get(&self, on: impl Attachable) -> Option<T>
     {
         let name: mod_protocol::Identifier = ownIdentifier(self.m_name).ok()?;
@@ -116,14 +108,13 @@ impl<T: Serialize + DeserializeOwned> Attachment<T>
         }
     }
 
-    /// the stored value, or the type's default when there is none
     pub fn getOr(&self, on: impl Attachable) -> T
     where T: Default
     {
         self.get(on).unwrap_or_default()
     }
 
-    /// a saved or synced attachment changes only where the world is owned, so on a multiplayer client this is an error
+    /// an error on a multiplayer client
     pub fn set(&self, on: impl Attachable, value: &T) -> Result<()> { self.store(on, Some(wire::encodeStored(value))) }
 
     pub fn clear(&self, on: impl Attachable) -> Result<()> { self.store(on, None) }
@@ -135,16 +126,13 @@ impl<T: Serialize + DeserializeOwned> Attachment<T>
     }
 }
 
-/// what an attachment can sit on
 pub trait Attachable
 {
     fn holder(&self) -> Holder;
 }
 
-/// the save as a whole, one value for every dimension
 pub struct Save;
 
-/// a chunk column of a world
 pub struct ChunkAt(pub World, pub i32, pub i32);
 
 impl Attachable for Save
@@ -174,6 +162,6 @@ impl Attachable for Entity
 
 impl Attachable for Player
 {
-    // the loader finds a player in whichever world it is
+    // the loader finds the player in any world
     fn holder(&self) -> Holder { Holder::Entity { world: World::OVERWORLD.dimension, id: self.id } }
 }
