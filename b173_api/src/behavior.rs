@@ -49,7 +49,7 @@ pub trait BlockBehavior
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "block_behavior") }
 }
 
-/// a held item use either passes through or replaces the stack in hand
+/// a held item use either passes through or replaces the stack in hand, so Done(None) uses the whole stack up
 pub enum Use
 {
     Pass,
