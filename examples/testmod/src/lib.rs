@@ -487,13 +487,15 @@ fn registerWorld(ctx: &mut RegisterCtx) -> Result<()>
 fn registerEvents(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.events().define(PULSE)?;
-    ctx.events().on::<Setup>(Priority::Normal, |_| log("setup ran"))?;
+    ctx.events().on::<Setup>(Priority::Normal, |_| {
+        log("setup ran");
+        services::sendInterMod("energy", "hello", &"testmod says hi".to_owned());
+    })?;
 
     ctx.events().on::<LoadComplete>(Priority::Normal, |_| {
         let ores: Vec<Identifier> = tagValues(RegistryKind::Block, "c:ores/charged");
         let names: Vec<String> = ores.iter().map(ToString::to_string).collect();
         log(&format!("load complete, charged ores [{}]", names.join(", ")));
-        services::sendInterMod("energy", "hello", &"testmod says hi".to_owned());
     })?;
 
     ctx.events().on::<LivingDrops>(Priority::Normal, |event| {

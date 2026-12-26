@@ -61,6 +61,7 @@ pub fn lookup<A: Serialize, R: DeserializeOwned>(
     }
 }
 
+/// delivered once after every mod finished setup, so send it while registering or in setup
 pub fn sendInterMod<T: Serialize>(to: &str, kind: &str, data: &T)
 {
     fire(SharedRequest::SendInterMod { to: to.to_owned(), kind: kind.to_owned(), data: encode(data) });
