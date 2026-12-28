@@ -150,7 +150,7 @@ pub trait Screen
     fn mouse(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn release(&mut self, _x: i32, _y: i32, _button: i32) {}
     fn key(&mut self, _character: char, _key: i32) {}
-    /// needs api 2.7 and never keeps escape
+    /// need api 2.7 and never keep escape
     fn keyCaptured(&mut self, character: char, key: i32) -> bool
     {
         self.key(character, key);
@@ -163,15 +163,15 @@ pub trait Screen
 pub trait Overlay
 {
     fn draw(&mut self, draw: &mut Draw, size: [i32; 2], mouse: [i32; 2]);
-    /// true takes the click from the vanilla screen
+    /// true take click from vanilla screen
     fn mouse(&mut self, _x: i32, _y: i32, _button: i32) -> bool { false }
-    /// true takes the key from the vanilla screen
+    /// true take key from vanilla screen
     fn key(&mut self, _character: char, _key: i32, _hovered: Option<ItemStack>) -> bool { false }
-    /// delta is positive rolled away from the player
+    /// delta positive rolled away from player
     fn scroll(&mut self, _x: i32, _y: i32, _delta: i32) -> bool { false }
-    /// hides the slot highlight under the point
+    /// hide slot highlight under point
     fn covered(&mut self, _x: i32, _y: i32) -> bool { false }
-    /// hides other overlays
+    /// hide other overlays
     fn exclusive(&mut self) -> bool { false }
 }
 
@@ -179,13 +179,13 @@ thread_local! {
     static DEFERRED: RefCell<Vec<(u32, ScreenOp)>> = const { RefCell::new(Vec::new()) };
 }
 
-// ops sent during a callback wait for it
+// ops sent during callback wait for it
 pub(crate) fn enter(handler: u32, screen: &RefCell<dyn Screen>, op: ScreenOp) -> Option<GuestReply>
 {
     let Ok(mut busy) = screen.try_borrow_mut()
     else
     {
-        // late draws are dropped
+        // late draw dropped
         if !matches!(op, ScreenOp::Draw { .. })
         {
             DEFERRED.with(|deferred| deferred.borrow_mut().push((handler, op)));
@@ -212,7 +212,7 @@ fn deferred(handler: u32) -> Option<ScreenOp>
     })
 }
 
-// a busy overlay takes and draws nothing
+// busy overlay take click and draw nothing
 pub(crate) fn enterOverlay(overlay: &RefCell<dyn Overlay>, op: OverlayOp) -> GuestReply
 {
     match overlay.try_borrow_mut()

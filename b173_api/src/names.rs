@@ -31,7 +31,7 @@ pub fn nameWith<R>(registry: RegistryKind, numeric: i32, read: impl FnOnce(Optio
     withName(registry, numeric, read)
 }
 
-/// hidden state pages answer with their block
+/// hidden state pages answer with block
 pub fn nameOf(registry: RegistryKind, numeric: i32) -> Option<Identifier>
 {
     withName(registry, numeric, |name| name.cloned())

@@ -43,7 +43,7 @@ impl World
     pub const OVERWORLD: World = World { dimension: 0 };
     pub const NETHER: World = World { dimension: -1 };
 
-    /// returns the leftover count
+    /// return leftover count
     pub fn insertItem(self, pos: BlockPos, face: i32, stack: ItemStack, simulate: bool) -> Result<i32>
     {
         let stack: mod_protocol::abi::StackData = stack.raw()?;
@@ -177,7 +177,7 @@ impl World
         }
     }
 
-    /// never uses up the stack
+    /// never use up stack
     pub fn placeBlock(self, pos: BlockPos, face: i32, stack: &ItemStack) -> Result<bool>
     {
         let stack: StackData = stack.raw()?;
@@ -196,7 +196,7 @@ impl World
         expectInt(call(InventoryRequest::InventorySize { world: self.dimension, pos })).unwrap_or(0)
     }
 
-    /// needs api 2.7
+    /// need api 2.7
     pub fn slotAccepts(self, pos: BlockPos, slot: i32, stack: &ItemStack) -> bool
     {
         let Ok(stack) = stack.raw()
@@ -330,7 +330,7 @@ impl World
         expectBool(call(WorldRequest::SetBlock { world: self.dimension, pos, block, meta, notify: false }))
     }
 
-    /// keeps the tile entity
+    /// keep tile entity
     pub fn swapBlock(self, pos: BlockPos, block: impl Into<crate::BlockRef>, meta: i32) -> Result<bool>
     {
         let block: i32 = block.into().id()?;
@@ -353,10 +353,10 @@ impl World
         crate::expectState(call(WorldRequest::BlockState { world: self.dimension, pos })).ok().flatten()
     }
 
-    /// reads the epoch cache
+    /// read epoch cache
     pub fn stateAt(self, pos: BlockPos) -> Option<Rc<StateData>> { crate::stateOf(self.block(pos), self.meta(pos)) }
 
-    /// the same block keeps its tile entity
+    /// same block keep tile entity
     pub fn setBlockState(self, pos: BlockPos, state: StateData) -> Result<bool>
     {
         expectBool(call(WorldRequest::SetBlockState { world: self.dimension, pos, state, notify: true }))
@@ -414,7 +414,7 @@ impl World
 
     pub fn time(self) -> i64 { expectLong(call(WorldRequest::WorldTime { world: self.dimension })).unwrap_or(0) }
 
-    /// draws from the world random
+    /// draw from world random
     pub fn random(self, bound: i32) -> i32
     {
         expectInt(call(WorldRequest::WorldRandom { world: self.dimension, bound })).unwrap_or(0)
@@ -431,7 +431,7 @@ impl World
         expectUnit(call(WorldRequest::SetSpawner { world: self.dimension, pos, entity: entity.to_owned() }))
     }
 
-    /// nothing for blocks that never tick randomly
+    /// nothing for blocks without random ticks
     pub fn randomTick(self, pos: BlockPos) -> Result<()>
     {
         expectUnit(call(WorldRequest::RandomTick { world: self.dimension, pos }))
@@ -449,7 +449,7 @@ impl World
         expectUnit(call(WorldgenRequest::AddStructure { world: self.dimension, start }))
     }
 
-    /// trims pieces outside the box
+    /// trim pieces outside box
     pub fn structures(self, bounds: StructureBox, kind: Option<&Identifier>) -> Result<Vec<StructureStart>>
     {
         let StructureBox { m_min: min, m_max: max } = bounds;
@@ -483,13 +483,13 @@ impl World
         expectBool(call(WorldRequest::IsAuthority { world: self.dimension })).unwrap_or(false)
     }
 
-    /// needs api 2.2 from 0 peaceful to 3
+    /// need api 2.2 from 0 peaceful to 3
     pub fn difficulty(self) -> Result<i32> { expectInt(call(WorldRequest::Difficulty { world: self.dimension })) }
 
-    /// needs api 2.2
+    /// need api 2.2
     pub fn peaceful(self) -> bool { self.difficulty().is_ok_and(|difficulty| difficulty == 0) }
 
-    /// needs api 2.2
+    /// need api 2.2
     pub fn hasTile(self, pos: BlockPos) -> bool
     {
         expectBool(call(WorldRequest::HasTile { world: self.dimension, pos })).unwrap_or(false)
@@ -559,14 +559,14 @@ impl World
             .map(ItemStack::fromRaw)
     }
 
-    /// needs api 2.5 to keep components
+    /// need api 2.5 to keep components
     pub fn setTileSlot(self, pos: BlockPos, slot: i32, stack: Option<ItemStack>) -> Result<()>
     {
         let stack: Option<StackData> = stack.map(|stack| stack.raw()).transpose()?;
         expectUnit(call(InventoryRequest::SetTileSlot { world: self.dimension, pos, slot, stack }))
     }
 
-    /// needs api 2.6
+    /// need api 2.6
     pub fn blocks(self, min: BlockPos, max: BlockPos) -> Result<BlockBox>
     {
         let (low, high): (BlockPos, BlockPos) = (corner(min, max, i32::min), corner(min, max, i32::max));
@@ -594,7 +594,7 @@ impl World
         Ok(BlockBox { min: low, max: high, states })
     }
 
-    /// needs api 2.6
+    /// need api 2.6
     pub fn blocksAt(self, positions: &[BlockPos]) -> Result<Vec<(i32, i32)>>
     {
         let mut cells: Vec<(i32, i32)> = Vec::with_capacity(positions.len());
@@ -606,7 +606,7 @@ impl World
         Ok(cells)
     }
 
-    /// needs api 2.5
+    /// need api 2.5
     pub fn extractWhole(
         self,
         pos: BlockPos,
@@ -621,13 +621,13 @@ impl World
         crate::reply::expectWhole(call(request))
     }
 
-    /// needs api 2.5 and returns the leftover count
+    /// need api 2.5 and return leftover count
     pub fn insertWhole(self, pos: BlockPos, face: i32, whole: WholeStack, simulate: bool) -> Result<i32>
     {
         expectInt(call(InventoryRequest::InsertWhole { world: self.dimension, pos, face, whole, simulate }))
     }
 
-    /// needs api 2.5
+    /// need api 2.5
     pub fn dropWhole(self, pos: [f64; 3], whole: WholeStack, motion: [f64; 3], delay: i32) -> Result<Entity>
     {
         let id: i32 =
@@ -636,7 +636,7 @@ impl World
     }
 }
 
-/// needs api 2.6
+/// need api 2.6
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct BlockBox
 {
@@ -705,19 +705,19 @@ fn strides(low: BlockPos, high: BlockPos) -> [i32; 3]
 
 fn span(from: i32, to: i32) -> i64 { i64::from(to) - i64::from(from) + 1 }
 
-/// needs api 2.5 and simulate only looks
+/// need api 2.5 and simulate only look
 pub fn takeWhole(at: StackRef, count: i32, simulate: bool) -> Result<Option<WholeStack>>
 {
     crate::reply::expectWhole(call(InventoryRequest::TakeWhole { at, count, simulate }))
 }
 
-/// needs api 2.5 and returns the leftover count
+/// need api 2.5 and return leftover count
 pub fn putWhole(at: StackRef, whole: WholeStack, simulate: bool) -> Result<i32>
 {
     expectInt(call(InventoryRequest::PutWhole { at, whole, simulate }))
 }
 
-/// needs api 2.5 and returns the moved count
+/// need api 2.5 and return moved count
 pub fn moveStack(from: StackRef, to: StackRef, count: i32) -> Result<i32>
 {
     expectInt(call(InventoryRequest::MoveStack { from, to, count }))
@@ -734,7 +734,7 @@ pub fn stackComponent<T: DeserializeOwned + Default>(at: StackRef, component: &s
     fetchData(call(StoredRequest::StackComponent { at, component }))
 }
 
-/// an empty value removes the component
+/// empty value remove component
 pub fn setStackComponent<T: Serialize>(at: StackRef, component: &str, value: &T) -> Result<()>
 {
     let component: Identifier = Identifier::parse(component)?;
@@ -746,7 +746,7 @@ pub fn worldData<T: DeserializeOwned + Default>(key: &str) -> T
     fetchData(call(StoredRequest::WorldData { key: key.to_owned() }))
 }
 
-/// argb rows from the top left
+/// argb rows from top left
 pub fn setDynamicTexture(name: &str, width: u32, height: u32, pixels: Vec<u32>) -> crate::Result<()>
 {
     let name: Identifier = crate::ownIdentifier(name)?;
@@ -792,7 +792,7 @@ pub fn craftResult(grid: &[Option<ItemStack>; 9]) -> Option<ItemStack>
     expectStack(call(InventoryRequest::CraftResult { grid })).ok().flatten().map(ItemStack::fromRaw)
 }
 
-/// follows shared `c:` tags
+/// follow shared `c:` tags
 pub fn unified(stack: &ItemStack) -> ItemStack
 {
     let Ok(raw) = stack.raw()
@@ -878,10 +878,10 @@ pub fn rollLoot(table: &Identifier, seed: i64) -> Vec<ItemStack>
     }
 }
 
-/// changes on remaps and recipe rebuilds
+/// change on remap and recipe rebuild
 pub fn contentGeneration() -> i32 { expectInt(call(ViewerRequest::ContentGeneration)).unwrap_or(0) }
 
-/// reserves an atlas slot while registering
+/// reserve atlas slot while registering
 pub fn terrainSlot(texture: &str) -> Option<i32>
 {
     expectInt(call(ScreenRequest::TerrainSlot { texture: texture.to_owned() })).ok().filter(|slot| *slot >= 0)
@@ -899,7 +899,7 @@ pub fn tileName(texture: &str, column: i32, row: i32) -> String
     format!("loader:tiles/{namespace}/{path}/{column}_{row}")
 }
 
-/// reserves a sheet slot while registering
+/// reserve sheet slot while registering
 pub fn itemSlot(texture: &str) -> Option<i32>
 {
     expectInt(call(ScreenRequest::ItemSlot { texture: texture.to_owned() })).ok().filter(|slot| *slot >= 0)
@@ -916,7 +916,7 @@ pub fn screenSize() -> Option<[i32; 2]>
     }
 }
 
-/// needs api 2.1
+/// need api 2.1
 pub fn clipboard() -> Option<String>
 {
     match call(ScreenRequest::Clipboard)

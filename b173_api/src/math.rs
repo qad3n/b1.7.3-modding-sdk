@@ -18,18 +18,18 @@ pub fn dot(a: Vec3, b: Vec3) -> f64 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
 
 pub fn lengthSquared(a: Vec3) -> f64 { dot(a, a) }
 
-// goes through the float sqrt_double
+// go through float sqrt_double
 pub fn length(a: Vec3) -> f64 { f64::from(sqrt(lengthSquared(a))) }
 
 pub fn distanceSquared(a: Vec3, b: Vec3) -> f64 { lengthSquared(sub(a, b)) }
 
-// goes through the float sqrt_double
+// go through float sqrt_double
 pub fn distance(a: Vec3, b: Vec3) -> f64 { length(sub(a, b)) }
 
 // plain f64 with no float rounding
 pub fn flatLength(dx: f64, dz: f64) -> f64 { (dx * dx + dz * dz).sqrt() }
 
-// zeroes vectors shorter than 1.0E-4
+// zero vectors shorter than 1.0E-4
 pub fn normalize(a: Vec3) -> Vec3
 {
     const SHORTEST: f64 = 1.0e-4;
@@ -67,7 +67,7 @@ pub fn yawTowards(from: Vec3, to: Vec3) -> f32
     (dz.atan2(dx) * HALF_TURN_DEGREES / FLOAT_PI) as f32 - QUARTER_TURN_DEGREES
 }
 
-// negative looks up like EntityLiving.faceEntity
+// negative look up like EntityLiving.faceEntity
 pub fn pitchTowards(from: Vec3, to: Vec3) -> f32
 {
     let dx: f64 = to[0] - from[0];

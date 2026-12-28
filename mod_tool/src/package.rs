@@ -121,7 +121,7 @@ fn gameDir(server: bool) -> Result<PathBuf>
                 None => home("USERPROFILE")?.join("AppData").join("Roaming"),
             },
             "macos" => home("HOME")?.join("Library").join("Application Support"),
-            // XDG ignores relative paths
+            // XDG ignore relative paths
             _ => match fromEnv("XDG_DATA_HOME").filter(|dir| dir.is_absolute())
             {
                 Some(dir) => dir,

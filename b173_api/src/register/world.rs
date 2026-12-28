@@ -94,10 +94,10 @@ impl Dimension
 {
     pub fn id(&self) -> &Identifier { &self.m_id }
 
-    /// known once registration ends
+    /// known once registration end
     pub fn numeric(&self) -> Option<i32> { crate::resolve(RegistryKind::Dimension, &self.m_id).ok() }
 
-    /// fills 128 high before the generators
+    /// fills 128 high before generators
     pub fn terrain(&self, handler: impl Fn(&ChunkInfo, &mut ChunkBlocks) + 'static) -> Result<&Self>
     {
         addTerrain(self.m_id.clone(), handler)?;
@@ -131,14 +131,14 @@ impl Dimension
         Ok(self)
     }
 
-    /// replaces the save seed
+    /// replace save seed
     pub fn seed(&self, seed: i64) -> Result<&Self>
     {
         expectUnit(call(WorldgenRequest::DimensionSeed { dimension: self.m_id.clone(), seed }))?;
         Ok(self)
     }
 
-    /// an absent list keeps the biome list
+    /// absent list keep biome list
     pub fn spawns(&self, handler: impl Fn(&SpawnQuery) -> Option<Vec<SpawnEntry>> + 'static) -> Result<&Self>
     {
         let handle: u32 = dispatch::addSpawnList(Rc::new(handler));
@@ -164,7 +164,7 @@ impl Structures
         addStructure(name, label, dimension, None)
     }
 
-    /// lets locate find unbuilt ones
+    /// let locate find unbuilt ones
     pub fn withFinder(
         &self,
         name: &str,

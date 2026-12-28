@@ -37,7 +37,7 @@ pub enum HostReply
     ItemInfo(Option<ItemInfo>),
     Loot(Vec<LootView>),
     Machines(Vec<MachineView>),
-    /// size 0 means none
+    /// size 0 for none
     Pixels
     {
         size: u32,

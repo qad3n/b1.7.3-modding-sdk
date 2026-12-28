@@ -22,7 +22,7 @@ fn slot(stack: &ItemStack, chance: f32) -> Result<MachineSlotSpec>
 
 impl MachineRecipeBuilder
 {
-    /// damage -1 takes any damage
+    /// damage -1 take any damage
     pub fn input(mut self, stack: ItemStack) -> Self
     {
         match slot(&stack, 1.0)
@@ -81,7 +81,7 @@ impl MachineRecipeBuilder
 
 impl Machines
 {
-    /// the first workstation is the icon
+    /// first workstation icon
     pub fn register(&self, name: &str, title: Option<&str>, workstations: &[&str]) -> Result<MachineRef>
     {
         let workstations: Vec<Identifier> =

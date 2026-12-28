@@ -26,7 +26,7 @@ pub struct JobMatch
     pub outputs: Vec<JobOutput>,
     pub fluid_inputs: Vec<FluidStack>,
     pub fluid_outputs: Vec<FluidStack>,
-    /// fuel timed jobs hold the fuel value
+    /// fuel timed jobs hold fuel value
     pub duration: i32,
     pub energy_in: Option<crate::spec::JobEnergySpec>,
     pub energy_out: Option<crate::spec::JobEnergySpec>,
@@ -100,7 +100,7 @@ pub enum ModifierOperation
     MultiplyTotal,
 }
 
-/// new fields go at the end
+/// new fields go at end
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EntityField
 {
@@ -130,7 +130,7 @@ pub enum EntityField
     Block,
     /// read only
     Collided,
-    /// writing heals or hurts without a hit
+    /// write heal or hurt without hit
     Health,
     /// feet height and read only
     Bottom,

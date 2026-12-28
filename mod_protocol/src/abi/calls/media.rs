@@ -9,13 +9,13 @@ pub enum MediaRequest
         text: String, limit: MediaLimit
     },
 
-    /// forgets finished jobs once asked
+    /// forget finished jobs once asked
     Status
     {
         job: i32
     },
 
-    /// start is the world time playback began
+    /// start world time playback began
     Play
     {
         world: i32, pos: BlockPos, song: Song

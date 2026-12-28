@@ -40,7 +40,7 @@ pub enum InventoryRequest
         player: i32, slot: i32
     },
 
-    /// answers the leftover count
+    /// answer leftover count
     InsertItem
     {
         world: i32, pos: BlockPos, face: i32, stack: StackData, simulate: bool
@@ -124,7 +124,7 @@ pub enum InventoryRequest
         at: StackRef, count: i32, simulate: bool
     },
 
-    /// answers the leftover count
+    /// answer leftover count
     PutWhole
     {
         at: StackRef, whole: WholeStack, simulate: bool
@@ -145,7 +145,7 @@ pub enum InventoryRequest
         simulate: bool,
     },
 
-    /// answers the leftover count
+    /// answer leftover count
     InsertWhole
     {
         world: i32, pos: BlockPos, face: i32, whole: WholeStack, simulate: bool

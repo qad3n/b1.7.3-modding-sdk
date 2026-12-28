@@ -56,7 +56,7 @@ pub enum MetaRequest
         options: Vec<ConfigOption>,
     },
 
-    /// sends no ConfigChanged to the caller
+    /// send no ConfigChanged to caller
     SetConfigValue
     {
         key: String,

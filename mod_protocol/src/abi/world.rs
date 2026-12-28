@@ -35,7 +35,7 @@ pub struct StructureStart
     pub pieces: Vec<StructurePiece>,
 }
 
-/// generated false means not built yet
+/// false until built
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Located
 {
@@ -70,7 +70,7 @@ pub struct DimensionSpec
     pub portal_frame: Option<Identifier>,
     pub biome: Option<Identifier>,
     pub generator: Option<Handle>,
-    /// false makes beds explode
+    /// false make beds explode
     pub beds: bool,
     pub music: Option<MusicSpec>,
 }

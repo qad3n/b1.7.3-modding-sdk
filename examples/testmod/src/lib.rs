@@ -250,7 +250,7 @@ impl EntityBehavior for Glider
 
     fn onHurt(&self, _entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        // fall damage has no source
+        // fall damage without source
         source.map(|_| amount)
     }
 
@@ -559,7 +559,7 @@ fn registerEvents(ctx: &mut RegisterCtx) -> Result<()>
     })?;
 
     ctx.events().on::<TickPost>(Priority::Normal, |_| {
-        // also fires on multiplayer clients
+        // also fire on multiplayer clients
         if !World::OVERWORLD.isAuthority()
         {
             return;
@@ -598,7 +598,7 @@ fn registerInterface(ctx: &mut RegisterCtx) -> Result<()>
     })?;
 
     ctx.channels().register::<Ping>(PING, Direction::ToServer, |message, player| {
-        // serverbound input is untrusted
+        // serverbound input untrusted
         if message.note.len() <= 32
         {
             player.chat(&format!("server got {}", message.note));

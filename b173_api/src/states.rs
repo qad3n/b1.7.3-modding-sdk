@@ -46,7 +46,7 @@ impl StateHandle
 
     pub fn state(&self) -> &StateData { &self.m_state }
 
-    /// valid until the next remap
+    /// valid until next remap
     pub fn numeric(&self) -> (i32, i32)
     {
         let epoch: u32 = epoch();
@@ -73,7 +73,7 @@ impl StateHandle
 
     pub fn block(&self) -> i32 { self.numeric().0 }
 
-    /// notify false skips neighbour updates
+    /// notify false skip neighbour update
     pub fn place(&self, world: World, pos: BlockPos, notify: bool) -> Result<bool>
     {
         let (block, meta): (i32, i32) = self.numeric();
@@ -97,7 +97,7 @@ impl World
 
 impl World
 {
-    /// keeps the tile entity
+    /// keep tile entity
     pub fn swapState(self, pos: BlockPos, state: &StateHandle) -> Result<bool>
     {
         let (block, meta): (i32, i32) = state.numeric();

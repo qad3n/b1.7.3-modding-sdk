@@ -12,7 +12,7 @@ pub struct StructureBox
 
 // top of MapGenStructure.generateStructuresInChunk
 const POPULATE_TOP: i32 = 512;
-// populated columns sit half a chunk over
+// populated columns sit half chunk over
 const POPULATE_OFFSET: i32 = 8;
 
 impl StructureBox
@@ -80,7 +80,7 @@ pub fn start(structure: &Identifier, origin: BlockPos, pieces: Vec<StructurePiec
     StructureStart { structure: structure.clone(), origin, min: bounds.m_min, max: bounds.m_max, pieces }
 }
 
-/// seeds chunks like MapGenStructure.recursiveGenerate
+/// seed chunks like MapGenStructure.recursiveGenerate
 pub fn candidates(seed: i64, chunkX: i32, chunkZ: i32, range: i32, mut visit: impl FnMut(i32, i32, &Random))
 {
     let random: Random = Random::withSeed(seed);

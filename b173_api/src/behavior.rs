@@ -30,10 +30,10 @@ pub trait BlockBehavior
     fn colorMultiplier(&self, _ctx: &mut BlockCtx) -> u32 { 0xFFFFFF }
     fn faceTexture(&self, _ctx: &mut BlockCtx, _face: i32) -> Option<i32> { None }
     fn textureFor(&self, _face: i32, _state: &StateData) -> Option<String> { None }
-    /// 0 means unbreakable and None keeps beta strength
+    /// 0 mean unbreakable and None keep beta strength
     fn strength(&self, _ctx: &mut BlockCtx, _player: Player) -> Option<f32> { None }
     fn overlay(&self, _ctx: &mut BlockCtx, _face: i32) -> Option<FaceOverlay> { None }
-    /// quarter turns per face
+    /// quarter turn per face
     fn faceRotations(&self, _ctx: &mut BlockCtx) -> Option<[u8; 6]> { None }
     /// one bit per face and cached per tick
     fn connections(&self, _ctx: &mut BlockCtx) -> u8 { 0 }
@@ -42,7 +42,7 @@ pub trait BlockBehavior
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "block_behavior") }
 }
 
-/// an empty Done uses up the whole stack
+/// empty Done use up whole stack
 pub enum Use
 {
     Pass,
@@ -64,14 +64,14 @@ pub trait ItemBehavior
     fn canHarvest(&self, _block: i32) -> bool { false }
     fn onCrafted(&self, _stack: ItemStack, _player: Player) {}
     fn useDuration(&self, _stack: ItemStack) -> i32 { 0 }
-    /// bow narrows the view
+    /// bow narrow view
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::None }
     fn onUsingTick(&self, _world: World, _player: Player, _stack: ItemStack, _left: i32) {}
     fn onStoppedUsing(&self, _world: World, _player: Player, _stack: ItemStack, _left: i32) -> Use { Use::Pass }
     fn onUseFinish(&self, _world: World, _player: Player, _stack: ItemStack) -> Use { Use::Pass }
     fn useIcon(&self, _stack: ItemStack, _used: i32) -> Option<i32> { None }
     fn name(&self, _stack: ItemStack) -> Option<String> { None }
-    /// needs api 2.3
+    /// need api 2.3
     fn iconStack(&self, _stack: ItemStack) -> Option<i32> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "item_behavior") }
 }
@@ -81,14 +81,14 @@ pub trait EntityBehavior
     fn onTick(&self, _entity: Entity, _info: &EntityInfo) {}
     fn onLivingUpdate(&self, _entity: Entity, _info: &EntityInfo) {}
     fn onInteract(&self, _entity: Entity, _player: Player) -> bool { false }
-    /// no value cancels the hit
+    /// no value cancel hit
     fn onHurt(&self, _entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32> { Some(amount) }
     fn onDeath(&self, _entity: Entity, _source: Option<i32>) {}
     fn canSpawn(&self, _entity: Entity, _info: &EntityInfo) -> bool { true }
     fn pose(&self, _input: &PoseInput) -> Pose { Pose::default() }
-    /// replaces the template AI
+    /// replace template AI
     fn onAi(&self, _entity: Entity, _info: &EntityInfo) {}
-    /// false leaves the move to the template
+    /// false leave move to template
     fn onTravel(&self, _entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool { false }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "entity_behavior") }
 }
@@ -98,7 +98,7 @@ pub trait TileBehavior
     fn onTick(&self, _ctx: &mut BlockCtx) {}
     fn onRemoved(&self, _ctx: &mut BlockCtx) {}
     fn pose(&self, _ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose { Pose::default() }
-    /// returns the leftover count
+    /// return leftover count
     fn insertItem(&self, _ctx: &mut BlockCtx, _face: i32, stack: ItemStack, _simulate: bool) -> i32 { stack.count }
     fn extractItem(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<ItemStack> { None }
     /// write together with receiveEnergy
@@ -107,16 +107,16 @@ pub trait TileBehavior
     /// write together with drainFluid
     fn fillFluid(&self, _ctx: &mut BlockCtx, _face: i32, _stack: &FluidStack, _simulate: bool) -> i32 { 0 }
     fn drainFluid(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<FluidStack> { None }
-    /// needs api 2.3 and pays the inputs here
+    /// need api 2.3 and pay inputs here
     fn takeOutput(&self, _ctx: &mut BlockCtx, _slot: i32, _count: i32, _player: Player) -> bool { true }
-    /// needs api 2.6 and replaces insertItem
+    /// need api 2.6 and replace insertItem
     fn insertWhole(&self, _ctx: &mut BlockCtx, _face: i32, whole: WholeStack, _simulate: bool) -> i32 { whole.count }
-    /// needs api 2.6 and replaces extractItem
+    /// need api 2.6 and replace extractItem
     fn extractWhole(&self, _ctx: &mut BlockCtx, _face: i32, _max: i32, _simulate: bool) -> Option<WholeStack> { None }
     fn overridden(&self) -> &'static [&'static str] { unmarked(std::any::type_name::<Self>(), "tile_behavior") }
 }
 
-/// onTick also runs on clients
+/// onTick also run on clients
 pub trait EffectBehavior
 {
     fn onAdded(&self, _entity: Entity, _level: i32) {}
@@ -207,7 +207,7 @@ pub(crate) const TILE_METHODS: [(&str, TileMethod); 12] = [
 pub(crate) const EFFECT_METHODS: [(&str, EffectMethod); 3] =
     [("onAdded", EffectMethod::Added), ("onTick", EffectMethod::Tick), ("onRemoved", EffectMethod::Removed)];
 
-// runs only without the attribute macro
+// run only without attribute macro
 fn unmarked(name: &str, attribute: &str) -> &'static [&'static str]
 {
     crate::warn(&format!("{name} has no #[{attribute}] attribute, the game calls none of its methods"));

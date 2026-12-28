@@ -209,7 +209,7 @@ mod tests
         static WARNINGS: Cell<u32> = const { Cell::new(0) };
     }
 
-    // lets a native test link and count warnings
+    // let native tests link and count warnings
     #[unsafe(no_mangle)]
     extern "C" fn host_log(level: u32, _pointer: u32, _length: u32)
     {
@@ -219,7 +219,7 @@ mod tests
         }
     }
 
-    // lets a native test link
+    // let native tests link
     #[unsafe(no_mangle)]
     extern "C" fn host_call(_pointer: u32, _length: u32) -> u64 { unreachable!("the addDrop test makes no host call") }
 

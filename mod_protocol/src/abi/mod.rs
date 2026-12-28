@@ -65,7 +65,7 @@ pub mod imports
 
 pub type Handle = u32;
 
-/// pointer in the high word
+/// pointer in high word
 pub fn packBuffer(pointer: u32, length: u32) -> u64 { ((pointer as u64) << 32) | length as u64 }
 
 pub fn unpackBuffer(packed: u64) -> (u32, u32) { ((packed >> 32) as u32, packed as u32) }

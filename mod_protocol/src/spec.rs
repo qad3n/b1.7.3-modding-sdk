@@ -49,7 +49,7 @@ impl StackSpec
 pub struct DropSpec
 {
     pub item: Identifier,
-    /// a fixed count or an inclusive range
+    /// fixed count or inclusive range
     #[serde(default = "oneCount")]
     pub count: Vec<i32>,
     #[serde(default)]
@@ -109,7 +109,7 @@ pub struct BedFaces
 #[serde(default, deny_unknown_fields)]
 pub struct BlockModelSpec
 {
-    /// 1 is crossed sprites and 2 is torches
+    /// 1 crossed sprites and 2 torches
     pub render_type: Option<i32>,
     pub cuboids: Vec<Cuboid>,
     pub translucent: bool,
@@ -251,7 +251,7 @@ pub struct StateVariantSpec
 pub struct BlockStatesSpec
 {
     pub properties: Vec<PropertySpec>,
-    /// absent properties take their first value
+    /// absent properties take first value
     pub default: BTreeMap<String, String>,
     pub variants: Vec<StateVariantSpec>,
 }
@@ -307,9 +307,9 @@ pub struct BlockSpec
     pub item: Option<ItemSpec>,
     pub tags: Vec<Identifier>,
     pub behavior: Option<Behavior<BlockMethod>>,
-    /// vanilla is 0.6 and ice 0.98
+    /// vanilla 0.6 and ice 0.98
     pub slipperiness: Option<f32>,
-    /// empty lets entities pass
+    /// empty let entities pass
     pub collision: Option<Vec<Cuboid>>,
     pub bed: Option<BedFaces>,
     pub leaves: Option<bool>,
@@ -388,7 +388,7 @@ pub struct ItemSpec
 #[serde(default, deny_unknown_fields)]
 pub struct RecordSpec
 {
-    /// mod sounds play as `<modid>.record.<name>`
+    /// mod sound play as `<modid>.record.<name>`
     pub sound: String,
     pub title: String,
 }
@@ -412,7 +412,7 @@ pub struct SpawnSpec
     pub biomes: Vec<Identifier>,
 }
 
-/// a weight of 0 removes the entity
+/// weight of 0 remove entity
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct SpawnModifySpec
@@ -483,7 +483,7 @@ pub struct EntitySpec
     pub immovable: bool,
 }
 
-/// absent keeps the template and empty is silent
+/// absent keep template and empty silent
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct EntitySounds
@@ -505,13 +505,13 @@ pub struct TileEntitySpec
     pub tank: Option<TankSpec>,
 }
 
-/// thousandths of a bucket
+/// thousandths of bucket
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default, deny_unknown_fields)]
 pub struct TankSpec
 {
     pub capacity: i32,
-    /// empty takes any fluid
+    /// empty take any fluid
     pub accepts: Vec<String>,
     /// one bit per face
     pub input_faces: u8,
@@ -654,7 +654,7 @@ pub enum TagRef
 
 impl TagRef
 {
-    /// a leading # names another tag
+    /// leading # name another tag
     pub fn parse(text: &str) -> Result<TagRef, IdentifierError>
     {
         match text.strip_prefix('#')
@@ -665,7 +665,7 @@ impl TagRef
     }
 }
 
-/// missing optional entries are skipped
+/// missing optional entries skipped
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct TagEntry
@@ -794,7 +794,7 @@ pub enum FluidStyle
     Lava,
 }
 
-/// unset numbers follow the style
+/// unset numbers follow style
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct FluidSpec
@@ -857,7 +857,7 @@ pub struct EffectModifierSpec
 #[serde(deny_unknown_fields)]
 pub struct DamageTypeSpec
 {
-    /// the game never shows this message
+    /// game never show message
     #[serde(default)]
     pub message: String,
 }
@@ -975,7 +975,7 @@ pub struct MachineRecipeSpec
     pub notes: Vec<String>,
 }
 
-/// meta -1 takes any damage
+/// meta -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct MachineSlotSpec
@@ -1007,7 +1007,7 @@ pub struct LootPoolSpec
     pub entries: Vec<WeightedLootSpec>,
 }
 
-/// no item drops nothing
+/// no item drop nothing
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct WeightedLootSpec
@@ -1043,7 +1043,7 @@ pub struct MachineJobSpec
     pub notes: Vec<String>,
 }
 
-/// meta -1 takes any damage
+/// meta -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct JobInputSpec
@@ -1324,7 +1324,7 @@ impl ConditionalPoolSpec
 
 fn bucketful() -> i32 { 1000 }
 
-/// full_meta -1 takes any damage
+/// full_meta -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct FluidContainerSpec
@@ -1339,7 +1339,7 @@ pub struct FluidContainerSpec
     pub amount: i32,
 }
 
-/// meta -1 takes any damage
+/// meta -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ItemFilter

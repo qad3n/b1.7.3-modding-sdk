@@ -80,7 +80,7 @@ pub enum RegistryRequest
         block: i32
     },
 
-    /// answers id and metadata as Size
+    /// answer id and metadata as Size
     ResolveState
     {
         state: StateData
@@ -130,7 +130,7 @@ pub enum RegistryRequest
         name: String, target: MapTarget, synced: bool
     },
 
-    /// applies remove last
+    /// apply remove last
     SetDataMapValues
     {
         map: Identifier,

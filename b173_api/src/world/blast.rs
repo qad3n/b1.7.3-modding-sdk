@@ -20,7 +20,7 @@ impl World
         expectFloat(call(WorldRequest::BlockDensity { world: self.dimension, from, id: entity })).unwrap_or(0.0)
     }
 
-    /// vanilla uses 0.3 drop and 1 damage
+    /// vanilla use 0.3 drop and 1 damage
     pub fn explodeWith(self, at: [f64; 3], power: f32, drop: f32, damage: f32, fire: bool) -> Result<()>
     {
         expectUnit(call(WorldRequest::ExplodeWith { world: self.dimension, at, power, drop, damage, fire }))

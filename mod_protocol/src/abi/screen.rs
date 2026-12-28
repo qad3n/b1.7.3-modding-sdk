@@ -78,7 +78,7 @@ pub struct ScreenSpec
     pub height: i32,
     pub background: Option<String>,
     pub title: String,
-    /// slots without a block drop on close
+    /// slots without block drop on close
     pub slots: Vec<SlotSpec>,
     pub player_inventory: Option<[i32; 2]>,
     pub transparent: bool,
@@ -136,7 +136,7 @@ pub enum OverlayOp
     {
         x: i32, y: i32
     },
-    /// hides every other overlay
+    /// hide every other overlay
     Exclusive,
 }
 
@@ -199,12 +199,12 @@ pub struct PoseInput
     pub ridden_by_local: bool,
     pub riding_local: bool,
     pub rider_size: f32,
-    /// counts down from 10 after a hit
+    /// count down from 10 after hit
     pub hurt_time: i32,
     pub synced: Vec<u8>,
 }
 
-/// GL transforms after the -1 scale flip
+/// GL transform after -1 scale flip
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub enum ModelOp
 {
@@ -223,7 +223,7 @@ pub enum ModelOp
         pivot: [f32; 3],
     },
     Rest(u16),
-    /// faces the camera like RenderSnowball
+    /// face camera like RenderSnowball
     FaceCamera,
     /// four vertices of x y z u v
     Quads(Vec<[f32; 5]>),
@@ -250,7 +250,7 @@ pub enum ModelOp
     DepthMask(bool),
 }
 
-/// model replaces ModelBase.render
+/// model replace ModelBase.render
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 pub struct Pose
 {
@@ -262,7 +262,7 @@ pub struct Pose
 pub struct FaceOverlay
 {
     pub sprite: i32,
-    /// 0xFFFFFF keeps the sprite colors
+    /// 0xFFFFFF keep sprite colors
     pub color: u32,
     pub glow: bool,
     pub lift: f32,

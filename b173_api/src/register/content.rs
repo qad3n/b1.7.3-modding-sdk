@@ -74,7 +74,7 @@ impl Attachments
         attachment.declare()
     }
 
-    /// never runs on a server
+    /// never run on server
     pub fn watch<T: serde::Serialize + serde::de::DeserializeOwned + 'static>(
         &self,
         attachment: &crate::Attachment<T>,
@@ -287,7 +287,7 @@ impl PoolBuilder
         self
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn byPlayer(mut self) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -297,7 +297,7 @@ impl PoolBuilder
         self
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn blockMeta(mut self, meta: i32) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -307,7 +307,7 @@ impl PoolBuilder
         self
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn damage(mut self, damage: i32) -> Self
     {
         if let Some(last) = self.m_spec.entries.last_mut()
@@ -317,7 +317,7 @@ impl PoolBuilder
         self
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn when(mut self, condition: &str) -> Result<Self>
     {
         let condition: Identifier = ownIdentifier(condition)?;
@@ -328,7 +328,7 @@ impl PoolBuilder
         Ok(self)
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn unless(mut self, condition: &str) -> Result<Self>
     {
         let condition: Identifier = ownIdentifier(condition)?;
@@ -339,7 +339,7 @@ impl PoolBuilder
         Ok(self)
     }
 
-    /// changes the last entry
+    /// change last entry
     pub fn countBy(mut self, rule: &str) -> Result<Self>
     {
         let rule: Identifier = ownIdentifier(rule)?;

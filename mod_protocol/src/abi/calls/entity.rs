@@ -55,7 +55,7 @@ pub enum EntityRequest
         world: i32, id: i32, vehicle: Option<i32>
     },
 
-    /// flags are true above zero
+    /// flags true above zero
     SetEntityField
     {
         world: i32, id: i32, field: EntityField, value: f64
@@ -67,7 +67,7 @@ pub enum EntityRequest
         world: i32, id: i32
     },
 
-    /// empty outside a hit callback
+    /// empty outside hit callback
     DamageType,
 
     DamageEntityAs
@@ -100,7 +100,7 @@ pub enum EntityRequest
         world: i32, id: i32, effect: Identifier
     },
 
-    /// -1 without the effect
+    /// -1 without effect
     EffectLevel
     {
         world: i32, id: i32, effect: Identifier

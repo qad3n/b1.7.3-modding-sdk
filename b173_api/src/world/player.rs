@@ -34,7 +34,7 @@ impl Player
         expectStack(call(InventoryRequest::OpenSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
     }
 
-    /// needs api 2.11 and 0 means no grid
+    /// need api 2.11 and 0 for no grid
     pub fn grid(self) -> i32
     {
         match call(InventoryRequest::OpenGrid { player: self.id })
@@ -44,7 +44,7 @@ impl Player
         }
     }
 
-    /// needs api 2.11
+    /// need api 2.11
     pub fn gridSlot(self, slot: i32) -> Option<ItemStack>
     {
         expectStack(call(InventoryRequest::GridSlot { player: self.id, slot })).ok().flatten().map(ItemStack::fromRaw)
@@ -60,13 +60,13 @@ impl Player
         expectUnit(call(PlayerRequest::Give { player: self.id, stack: stack.raw()? }))
     }
 
-    /// needs api 2.5 and drops what stays over
+    /// need api 2.5 and drop rest
     pub fn giveWhole(self, whole: WholeStack) -> Result<()>
     {
         expectUnit(call(InventoryRequest::GiveWhole { player: self.id, whole }))
     }
 
-    /// 0 lets go silently
+    /// 0 let go silently
     pub fn setItemInUse(self, ticks: i32) -> Result<()>
     {
         expectUnit(call(PlayerRequest::SetItemInUse { player: self.id, ticks }))
@@ -92,7 +92,7 @@ impl Player
         expectFloat(call(PlayerRequest::DigSpeed { player: self.id, block })).unwrap_or(1.0)
     }
 
-    /// needs api 2.2 and ignores water and air
+    /// need api 2.2 and ignore water and air
     pub fn toolSpeed(self, block: impl Into<crate::BlockRef>) -> f32
     {
         let Ok(block) = block.into().id()
@@ -104,7 +104,7 @@ impl Player
         expectFloat(call(PlayerRequest::ToolSpeed { player: self.id, block })).unwrap_or(1.0)
     }
 
-    /// needs api 2.2 and always counts swords
+    /// need api 2.2 and always count swords
     pub fn toolEffective(self, block: impl Into<crate::BlockRef>) -> bool { self.toolSpeed(block) > 1.0 }
 
     pub fn held(self) -> Option<ItemStack>

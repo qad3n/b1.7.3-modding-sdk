@@ -71,7 +71,7 @@ pub enum StoredRequest
         key: String
     },
 
-    /// empty bytes remove the key
+    /// empty bytes remove key
     SetSharedData
     {
         key: String, data: Vec<u8>
@@ -82,7 +82,7 @@ pub enum StoredRequest
         world: i32, id: i32, key: String, saved: bool
     },
 
-    /// empty data clears the value
+    /// empty data clear value
     SetEntityValue
     {
         world: i32, id: i32, key: String, saved: bool, kept: bool, data: Vec<u8>

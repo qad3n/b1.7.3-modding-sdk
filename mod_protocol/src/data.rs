@@ -235,7 +235,7 @@ fn loot(path: &str, document: &Document) -> Result<DataFile, String>
     Ok(DataFile::Loot { registry, target, spec: read(document)? })
 }
 
-// the last path part only names the file
+// last path part only name file
 fn lootPool(path: &str, document: &Document) -> Result<DataFile, String>
 {
     let usage = || "needs loot_pools/<blocks|entities|chests>/<namespace>/<target>/<pool>.toml".to_owned();
@@ -297,7 +297,7 @@ fn tagEntries(document: &Document) -> Result<(Vec<TagEntry>, bool), String>
     Ok((entries, spec.replace))
 }
 
-// splits `<owner>/<registry>/<rest>`
+// split `<owner>/<registry>/<rest>`
 fn modRegistry(path: &str) -> Option<(Identifier, &str)>
 {
     let (owner, rest) = path.split_once('/')?;

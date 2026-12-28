@@ -12,12 +12,12 @@ pub struct Download
     pub name: String,
     #[serde(default)]
     pub url: String,
-    // empty accepts any version
+    // empty accept any version
     #[serde(default)]
     pub sha256: Vec<String>,
 }
 
-// a trailing slash copies the whole folder
+// trailing slash copy whole folder
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Copy
@@ -67,7 +67,7 @@ pub struct Part
     pub at: [u32; 2],
 }
 
-// swaps the prefix then cuts and adds
+// swap prefix then cut and add
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Rule
@@ -246,7 +246,7 @@ impl Compose
     }
 }
 
-// windows reads a colon as a drive
+// windows read colon as drive
 pub fn inside(path: &str) -> bool
 {
     let plain: bool = Path::new(path).components().all(|component| matches!(component, Component::Normal(_)));

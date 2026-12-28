@@ -43,7 +43,7 @@ impl TileEntities
         super::content::registered(name, |id| ContentRequest::RegisterTileEntity { name: id.to_string(), spec })
     }
 
-    /// needs api 2.4 and only reaches open screens
+    /// need api 2.4 and only reach open screens
     pub fn screenSynced(&self, tile: impl IntoName) -> Result<()>
     {
         expectUnit(call(ContentRequest::TileScreenSync { tile: tile.intoName()? }))

@@ -242,7 +242,7 @@ impl ChunkBiomes
         ChunkBiomes { biomes: indices.into_iter().map(Into::into).collect() }
     }
 
-    // wide reply when an index exceeds a byte
+    // wide reply when index exceed byte
     pub(crate) fn reply(self) -> mod_protocol::abi::GuestReply
     {
         let narrow: Option<Vec<u8>> = self.biomes.iter().map(|index| u8::try_from(*index).ok()).collect();
@@ -284,7 +284,7 @@ impl ItemStack
 
     pub fn toRaw(&self) -> Result<StackData> { self.raw() }
 
-    /// needs api 2.5 and drops the components
+    /// need api 2.5 and drop components
     pub fn ofWhole(whole: &WholeStack) -> ItemStack
     {
         ItemStack { item: ItemRef::Named(whole.item.clone()), count: whole.count, damage: whole.damage }

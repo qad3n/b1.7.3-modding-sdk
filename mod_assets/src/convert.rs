@@ -6,7 +6,7 @@ use std::io::{BufWriter, Read};
 use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
-// bump when the converted output changes
+// bump when converted output change
 const CONVERTER_VERSION: u32 = 1;
 const STAMP_FILE: &str = ".stamp";
 const LANG_OUT: &str = "lang/en_US.lang";
@@ -26,7 +26,7 @@ pub fn install(recipeText: &str, modId: &str, input: &Path, cache: &Path) -> Res
     let rules: String = hash(&[CONVERTER_VERSION.to_string().as_str(), recipeText]);
     let empty: bool = std::fs::read_dir(input).map_or(true, |mut entries| entries.next().is_none());
 
-    // a finished cache outlives the downloads
+    // finished cache outlive downloads
     if empty && stamped.lines().next() == Some(rules.as_str())
     {
         return Ok(Outcome::Cached);
@@ -57,7 +57,7 @@ pub fn install(recipeText: &str, modId: &str, input: &Path, cache: &Path) -> Res
         }
     };
 
-    // the stamp marks a finished cache
+    // stamp mark finished cache
     remove(cache)?;
     std::fs::rename(&temp, cache).map_err(|error| format!("{}: {error}", cache.display()))?;
     Ok(Outcome::Converted(count))
@@ -319,7 +319,7 @@ impl Archive
         let name: String = self.name();
         let file = self.m_zip.by_name(entry).map_err(|_| format!("{entry} is not in {name}"))?;
         let mut bytes: Vec<u8> = Vec::new();
-        // the declared size is untrusted
+        // declared size untrusted
         file.take(ENTRY_LIMIT + 1).read_to_end(&mut bytes).map_err(|error| format!("{entry} in {name}: {error}"))?;
 
         if bytes.len() as u64 > ENTRY_LIMIT

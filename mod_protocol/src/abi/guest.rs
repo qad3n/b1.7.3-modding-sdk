@@ -114,13 +114,13 @@ pub enum BlockCall
         ctx: BlockCtx
     },
 
-    /// -1 keeps the metadata texture
+    /// -1 keep metadata texture
     FaceTexture
     {
         ctx: BlockCtx, face: i32
     },
 
-    /// negative keeps beta strength
+    /// negative keep beta strength
     Strength
     {
         ctx: BlockCtx, player: i32
@@ -131,7 +131,7 @@ pub enum BlockCall
         ctx: BlockCtx, face: i32
     },
 
-    /// answers six Bytes by face
+    /// answer six Bytes by face
     FaceRotation
     {
         ctx: BlockCtx
@@ -142,13 +142,13 @@ pub enum BlockCall
         ctx: BlockCtx
     },
 
-    /// negative keeps the light
+    /// negative keep light
     Brightness
     {
         ctx: BlockCtx, base: f32
     },
 
-    /// negative keeps the texture
+    /// negative keep texture
     StateTexture
     {
         face: i32, state: StateData
@@ -233,19 +233,19 @@ pub enum ItemCall
         world: i32, player: i32, stack: StackData
     },
 
-    /// -1 keeps the icon
+    /// -1 keep icon
     UseIcon
     {
         stack: StackData, used: i32
     },
 
-    /// answers Unit to keep the item name
+    /// answer Unit to keep item name
     Name
     {
         stack: StackData
     },
 
-    /// -1 keeps the icon
+    /// -1 keep icon
     IconStack
     {
         stack: StackData
@@ -306,7 +306,7 @@ pub enum EntityCall
         entity: EntityInfo
     },
 
-    /// false leaves the move to the template
+    /// false leave move to template
     Travel
     {
         entity: EntityInfo, strafe: f32, forward: f32
@@ -581,14 +581,14 @@ pub enum GuestCall
         context: LootContext,
     },
 
-    /// empty Bytes skips the player
+    /// empty Bytes skip player
     ConfigTask
     {
         handler: Handle,
         player: String,
     },
 
-    /// answers Error to refuse the join
+    /// answer Error to refuse join
     ConfigTaskData
     {
         handler: Handle,
@@ -614,7 +614,7 @@ pub enum GuestReply
     Event(EventEnvelope),
     Draw(DrawList),
     Error(String),
-    /// indexed `x<<11|z<<7|y`
+    /// indexed `x<<11 or z<<7 or y`
     Chunk
     {
         blocks: Vec<u32>,
@@ -628,7 +628,7 @@ pub enum GuestReply
         biomes: Vec<u8>,
     },
 
-    /// an absent list keeps the biome list
+    /// absent list keep biome list
     Spawns
     {
         entries: Option<Vec<SpawnEntry>>,
@@ -638,7 +638,7 @@ pub enum GuestReply
     Demand(Option<EnergyDemand>),
     Fluid(Option<FluidStack>),
     Whole(Option<WholeStack>),
-    /// escape still reaches the screen
+    /// escape still reach screen
     Captured,
     BiomesWide
     {

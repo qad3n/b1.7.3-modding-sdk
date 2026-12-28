@@ -19,7 +19,7 @@ pub struct Entity
     pub id: i32,
 }
 
-/// store this and never the entity id
+/// store and never entity id
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct EntityUid(pub u64);
 
@@ -32,7 +32,7 @@ impl Entity
 {
     pub fn info(self) -> Option<EntityInfo> { self.world.entity(self.id) }
 
-    /// needs api 2.10 and empty until synced
+    /// need api 2.10 and empty until synced
     pub fn uid(self) -> Option<EntityUid>
     {
         match call(EntityRequest::Uid { world: self.world.dimension, id: self.id })
@@ -126,7 +126,7 @@ impl Entity
         expectDouble(call(EntityRequest::AttributeValue { world: self.world.dimension, id: self.id, attribute }))
     }
 
-    /// level 0 is the first level
+    /// level 0 = first level
     pub fn addEffect(self, effect: impl IntoName, level: i32, ticks: i32) -> Result<()>
     {
         let effect: Identifier = effect.vanillaName()?;
@@ -188,7 +188,7 @@ impl Entity
         expectUnit(call(InventoryRequest::SetEntitySlot { world: self.world.dimension, id: self.id, slot, stack }))
     }
 
-    /// an empty stack removes the entity
+    /// empty stack remove entity
     pub fn setItemStack(self, stack: &ItemStack) -> Result<()>
     {
         let stack: mod_protocol::abi::StackData = stack.raw()?;

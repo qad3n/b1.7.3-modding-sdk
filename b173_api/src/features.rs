@@ -17,7 +17,7 @@ thread_local! {
     static LIST: RefCell<Option<(u32, Rc<Vec<FeatureInfo>>)>> = const { RefCell::new(None) };
 }
 
-/// origin is the chunk corner with chunk set
+/// origin chunk corner with chunk set
 pub struct FeatureCtx<'a>
 {
     pub world: World,

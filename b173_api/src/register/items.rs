@@ -22,7 +22,7 @@ impl Items
         expectUnit(call(ContentRequest::ModifyItem { spec }))
     }
 
-    /// finds content registered before code runs
+    /// find content registered before code run
     pub fn get(&self, name: &str) -> Result<ItemRef>
     {
         let id: Identifier = ownIdentifier(name)?;

@@ -38,7 +38,7 @@ impl ShapedBuilder
 
     pub fn key(self, symbol: char, item: impl Into<ItemRef>) -> Self { self.keyStack(symbol, ItemStack::of(item, 1)) }
 
-    /// damage -1 takes any metadata
+    /// damage -1 take any metadata
     pub fn keyStack(mut self, symbol: char, stack: ItemStack) -> Self
     {
         match stackSpec(&stack)

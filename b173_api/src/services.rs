@@ -58,7 +58,7 @@ pub fn lookup<A: Serialize, R: DeserializeOwned>(
     }
 }
 
-/// send before setup ends
+/// send before setup end
 pub fn sendInterMod<T: Serialize>(to: &str, kind: &str, data: &T)
 {
     fire(SharedRequest::SendInterMod { to: to.to_owned(), kind: kind.to_owned(), data: encode(data) });

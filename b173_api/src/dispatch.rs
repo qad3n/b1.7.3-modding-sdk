@@ -392,7 +392,7 @@ fn entity(handle: u32, call: EntityCall) -> GuestReply
     }
 }
 
-// the host finds the entity in any world
+// host find entity in any world
 fn located(id: i32) -> Entity
 {
     World::OVERWORLD.entity(id).map_or(Entity { world: World::OVERWORLD, id }, |info| entityOf(&info))

@@ -8,7 +8,7 @@ pub enum ConfigScope
     Server,
 }
 
-/// key is name or category.name
+/// key name or category.name
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct ConfigOption
 {
@@ -62,7 +62,7 @@ impl ConfigKind
         }
     }
 
-    /// answers canonical text or the refusal reason
+    /// answer canonical text or refusal reason
     pub fn check(&self, text: &str) -> Result<String, String>
     {
         let trimmed: &str = text.trim();

@@ -2,7 +2,7 @@ use crate::Identifier;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// spells b173MOD in the login map seed
+/// spell b173MOD in login map seed
 pub const LOADER_MAGIC: i64 = 0x623137334D4F4400;
 pub const LOADER_PROTOCOL: i8 = 1;
 
@@ -81,7 +81,7 @@ pub enum Control
     Task(String, Vec<u8>),
     Ack(String),
     Refused(Vec<String>),
-    /// indices follow the channel list order
+    /// indices follow channel list order
     Channels(Vec<Identifier>),
     Done,
 }

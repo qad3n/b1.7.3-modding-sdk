@@ -36,7 +36,7 @@ impl Events
         }))
     }
 
-    /// the defining mod must load first
+    /// defining mod must load first
     pub fn onCustom(&self, event: &str, priority: Priority, handler: impl Fn(&mut Event) + 'static) -> Result<()>
     {
         let handle: u32 = dispatch::addEvent(Rc::new(handler));

@@ -93,7 +93,7 @@ pub struct ChunkInfo
     pub seed: i64,
 }
 
-/// thousandths of a bucket
+/// thousandths of bucket
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 pub struct FluidStack
 {
@@ -101,7 +101,7 @@ pub struct FluidStack
     pub amount: i32,
 }
 
-/// level 0 is a source
+/// level 0 = source
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 pub struct FluidBlock
 {
@@ -174,7 +174,7 @@ pub enum StackRef
         world: i32, pos: BlockPos, slot: i32
     },
 
-    /// only during a stack call
+    /// only during stack call
     Hooked,
 
     Cursor

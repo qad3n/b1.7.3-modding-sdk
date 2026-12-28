@@ -48,7 +48,7 @@ impl Entity
         expectUnit(crate::rt::call(call))
     }
 
-    /// needs api 2.6
+    /// need api 2.6
     pub fn accessoryWhole(self, slot: impl IntoName) -> Result<Option<WholeStack>>
     {
         let call: EntityRequest =
@@ -56,7 +56,7 @@ impl Entity
         crate::reply::expectWhole(crate::rt::call(call))
     }
 
-    /// needs api 2.6
+    /// need api 2.6
     pub fn setAccessoryWhole(self, slot: impl IntoName, whole: Option<WholeStack>) -> Result<()>
     {
         let slot: Identifier = slot.intoName()?;
@@ -68,7 +68,7 @@ impl Entity
 
 impl Player
 {
-    /// false when the slot refuses the cursor stack
+    /// false when slot refuse cursor stack
     pub fn swapAccessory(self, slot: impl IntoName) -> bool
     {
         let Ok(slot) = slot.intoName()

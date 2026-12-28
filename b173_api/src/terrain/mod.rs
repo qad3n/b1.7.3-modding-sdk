@@ -13,7 +13,7 @@ mod lcg
     pub const MASK: i64 = (1 << 48) - 1;
 }
 
-/// draws the same numbers as java.util.Random
+/// draw same numbers as java.util.Random
 pub struct Random
 {
     m_seed: Cell<i64>,
@@ -44,7 +44,7 @@ impl Random
 
     pub fn nextInt(&self) -> i32 { self.next(32) }
 
-    /// zero for a bound below one
+    /// zero for bound below one
     pub fn nextIntBounded(&self, n: i32) -> i32
     {
         if n <= 0
@@ -109,7 +109,7 @@ pub mod chunk
     pub const BLOCK_COUNT: usize = 32768;
 }
 
-/// indexed `x<<11|z<<7|y`
+/// indexed `x<<11 or z<<7 or y`
 pub struct ChunkBlocks
 {
     pub m_blocks: Vec<u32>,
@@ -171,7 +171,7 @@ pub mod math
 
     pub fn cos(value: f32) -> f32 { table()[((value * TABLE_SCALE + 16384.0) as i32 & 0xFFFF) as usize] }
 
-    // rounds to float like sqrt_double
+    // round to float like sqrt_double
     pub fn sqrt(value: f64) -> f32 { value.sqrt() as f32 }
 
     pub fn floor(value: f64) -> i32

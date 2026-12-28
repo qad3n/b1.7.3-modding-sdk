@@ -21,7 +21,7 @@ impl<S> Build<S> for S
     fn build(self) -> Result<S> { Ok(self) }
 }
 
-// keeps the first bad name for register
+// keep first bad name for register
 fn note<T>(problem: &mut Option<Error>, value: Result<T>) -> Option<T>
 {
     match value
@@ -69,7 +69,7 @@ impl Effect
         self
     }
 
-    /// `name#index` picks a status icon
+    /// `name#index` pick status icon
     pub fn icon(mut self, texture: &str) -> Self
     {
         self.m_spec.icon = Some(texture.to_owned());
@@ -86,7 +86,7 @@ impl Effect
         self
     }
 
-    /// heals when positive and hurts when negative
+    /// heal when positive and hurt when negative
     pub fn every(mut self, interval: i32, amount: i32) -> Self
     {
         self.m_spec.interval = interval;
@@ -370,7 +370,7 @@ impl Variant
     }
 }
 
-/// capacity in thousandths of a bucket
+/// capacity in thousandths of bucket
 pub struct Tank
 {
     pub(crate) m_spec: TankSpec,
@@ -483,7 +483,7 @@ impl Tile
         self
     }
 
-    /// needs api 2.4 and only reaches open screens
+    /// need api 2.4 and only reach open screens
     pub fn screenSynced(mut self) -> Self
     {
         self.m_spec.sync = true;

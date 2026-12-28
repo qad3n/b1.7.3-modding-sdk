@@ -45,7 +45,7 @@ impl fmt::Display for IdentifierError
 
 impl std::error::Error for IdentifierError {}
 
-/// one letter is enough unlike mod ids
+/// one letter enough unlike mod ids
 pub fn isValidNamespace(namespace: &str) -> bool
 {
     (1..=limits::NAMESPACE_MAX).contains(&namespace.len())

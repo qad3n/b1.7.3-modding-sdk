@@ -12,7 +12,7 @@ pub mod limits
     pub const COMPRESS_THRESHOLD: usize = 512;
 }
 
-/// marks a deflated body
+/// mark deflated body
 pub const COMPRESSED_FLAG: u32 = 1 << 31;
 pub const CONTROL_CHANNEL: u32 = 0;
 
@@ -53,7 +53,7 @@ pub fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
     postcard::from_bytes(bytes).map_err(|error| WireError::Codec(error.to_string()))
 }
 
-/// keeps field names for later fields
+/// keep field names for later fields
 pub fn encodeNamed<T: Serialize>(value: &T) -> Vec<u8>
 {
     rmp_serde::to_vec_named(value).expect("every protocol type has a messagepack form")
@@ -64,7 +64,7 @@ pub fn decodeNamed<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
     rmp_serde::from_slice(bytes).map_err(|error| WireError::Codec(error.to_string()))
 }
 
-/// abi 4 marker before the named form
+/// abi 4 marker before named form
 pub const STORED_MARK: u8 = 0xB4;
 
 pub fn encodeStored<T: Serialize>(value: &T) -> Vec<u8>
@@ -74,7 +74,7 @@ pub fn encodeStored<T: Serialize>(value: &T) -> Vec<u8>
     bytes
 }
 
-/// unmarked data uses the old positional form
+/// unmarked data use old positional form
 pub fn decodeStored<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, WireError>
 {
     match bytes.split_first()
@@ -167,7 +167,7 @@ pub fn compress(channel: u32, data: &[u8]) -> (u32, Vec<u8>)
     (channel | COMPRESSED_FLAG, encoder.finish().expect("finishing into a vec cannot fail"))
 }
 
-/// limits both wire and inflated size
+/// limit both wire and inflated size
 #[cfg(feature = "framing")]
 pub fn decompress(channel: u32, body: &[u8], limit: usize) -> Result<Frame, WireError>
 {

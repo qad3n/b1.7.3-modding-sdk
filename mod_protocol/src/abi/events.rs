@@ -75,7 +75,7 @@ pub enum EventKind
     LightningStrike,
 }
 
-/// names match the hooks.toml rows
+/// names match hooks.toml rows
 pub const EVENT_NAMES: [(EventKind, &str); 57] = [
     (EventKind::Setup, "setup"),
     (EventKind::ClientSetup, "client_setup"),

@@ -80,7 +80,7 @@ impl JobBuilder
         self
     }
 
-    /// limits the last input to this damage
+    /// limit last input to damage
     pub fn damage(mut self, damage: i32) -> Self
     {
         if let Some(last) = self.m_spec.inputs.last_mut()
@@ -112,7 +112,7 @@ impl JobBuilder
         self
     }
 
-    /// fuel value replaces the job duration
+    /// fuel value replace job duration
     pub fn timedByFuel(mut self) -> Self
     {
         self.m_spec.duration_from_fuel = true;

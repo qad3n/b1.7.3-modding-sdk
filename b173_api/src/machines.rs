@@ -42,7 +42,7 @@ pub fn machineRecipes(machine: &str) -> Recipes
     recipes
 }
 
-// damage -1 takes any damage
+// damage -1 take any damage
 fn fills(slot: &MachineSlot, stack: &StackData) -> bool
 {
     slot.stacks.iter().any(|want| {
@@ -51,7 +51,7 @@ fn fills(slot: &MachineSlot, stack: &StackData) -> bool
     })
 }
 
-// used marks stacks already given to a slot
+// used mark stacks already given to slot
 fn matches(recipe: &MachineRecipeView, stacks: &[ItemStack]) -> bool
 {
     let mut used: u64 = 0;

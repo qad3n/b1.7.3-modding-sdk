@@ -79,7 +79,7 @@ impl<T: Serialize + DeserializeOwned> Attachment<T>
         }))
     }
 
-    /// also empty when the stored value is unreadable
+    /// also empty when stored value unreadable
     pub fn get(&self, on: impl Attachable) -> Option<T>
     {
         let name: mod_protocol::Identifier = ownIdentifier(self.m_name).ok()?;
@@ -114,7 +114,7 @@ impl<T: Serialize + DeserializeOwned> Attachment<T>
         self.get(on).unwrap_or_default()
     }
 
-    /// an error on a multiplayer client
+    /// error on multiplayer client
     pub fn set(&self, on: impl Attachable, value: &T) -> Result<()> { self.store(on, Some(wire::encodeStored(value))) }
 
     pub fn clear(&self, on: impl Attachable) -> Result<()> { self.store(on, None) }
@@ -162,6 +162,6 @@ impl Attachable for Entity
 
 impl Attachable for Player
 {
-    // the loader finds the player in any world
+    // loader find player in any world
     fn holder(&self) -> Holder { Holder::Entity { world: World::OVERWORLD.dimension, id: self.id } }
 }

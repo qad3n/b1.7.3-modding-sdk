@@ -19,7 +19,7 @@ pub struct MachineRecipeView
     pub notes: Vec<String>,
 }
 
-/// damage -1 takes any damage
+/// damage -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct MachineSlot
 {
@@ -32,7 +32,7 @@ pub struct LootView
 {
     pub source: LootSource,
     pub rolls: i32,
-    /// measured by rolling the drop code
+    /// measured by rolling drop code
     pub sampled: bool,
     pub drops: Vec<LootDrop>,
 }
@@ -56,7 +56,7 @@ pub enum LootSource
     },
 }
 
-/// stack count is the minimum
+/// stack count minimum
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct LootDrop
 {
@@ -67,11 +67,11 @@ pub struct LootDrop
     pub note: Option<String>,
 }
 
-/// damage -1 takes any damage
+/// damage -1 take any damage
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct RecipeView
 {
-    /// empty when added outside the loader
+    /// empty when added outside loader
     pub id: Option<Identifier>,
     pub output: StackData,
     pub shape: RecipeShape,
